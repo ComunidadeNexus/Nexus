@@ -24,7 +24,12 @@ const Nucleos = lazy(() => import("./pages/Nucleos"));
 const NucleoDetail = lazy(() => import("./pages/NucleoDetail"));
 const Notifications = lazy(() => import("./pages/Notifications"));
 const NewListing = lazy(() => import("./pages/NewListing"));
+const EditListing = lazy(() => import("./pages/EditListing"));
+const MyListings = lazy(() => import("./pages/MyListings"));
+const MarketplaceInbox = lazy(() => import("./pages/MarketplaceInbox"));
+const MarketplaceChat = lazy(() => import("./pages/MarketplaceChat"));
 const MarketplaceListing = lazy(() => import("./pages/MarketplaceListing"));
+const CaktoComingSoon = lazy(() => import("./pages/CaktoComingSoon"));
 const GlobalChat = lazy(() => import("./pages/GlobalChat"));
 const HashtagExplore = lazy(() => import("./pages/HashtagExplore"));
 const Subscription = lazy(() => import("./pages/Subscription"));
@@ -41,14 +46,16 @@ const Regras = lazy(() => import("./pages/Regras"));
 const Sobre = lazy(() => import("./pages/Sobre"));
 const VerificarIdentidade = lazy(() => import("./pages/VerificarIdentidade"));
 const Produtos = lazy(() => import("./pages/Produtos"));
-const ProducerLayout = lazy(() => import("./pages/producer/ProducerLayout"));
-const ProducerOverview = lazy(() => import("./pages/producer/ProducerOverview"));
-const ProducerProducts = lazy(() => import("./pages/producer/ProducerProducts"));
-const ProducerSales = lazy(() => import("./pages/producer/ProducerSales"));
-const ProducerCustomers = lazy(() => import("./pages/producer/ProducerCustomers"));
-const ProducerFinance = lazy(() => import("./pages/producer/ProducerFinance"));
-const ProducerSubscriptions = lazy(() => import("./pages/producer/ProducerSubscriptions"));
-const ProducerSettings = lazy(() => import("./pages/producer/ProducerSettings"));
+// Cakto / painel do produtor ficam no repositório para um gateway futuro,
+// mas as rotas visíveis agora mostram Em breve.
+// const ProducerLayout = lazy(() => import("./pages/producer/ProducerLayout"));
+// const ProducerOverview = lazy(() => import("./pages/producer/ProducerOverview"));
+// const ProducerProducts = lazy(() => import("./pages/producer/ProducerProducts"));
+// const ProducerSales = lazy(() => import("./pages/producer/ProducerSales"));
+// const ProducerCustomers = lazy(() => import("./pages/producer/ProducerCustomers"));
+// const ProducerFinance = lazy(() => import("./pages/producer/ProducerFinance"));
+// const ProducerSubscriptions = lazy(() => import("./pages/producer/ProducerSubscriptions"));
+// const ProducerSettings = lazy(() => import("./pages/producer/ProducerSettings"));
 const AdminDashboard = lazy(() => import("./components/admin/AdminDashboard"));
 const AdminMembros = lazy(() => import("./components/admin/AdminMembros"));
 const AdminConteudo = lazy(() => import("./components/admin/AdminConteudo"));
@@ -66,7 +73,7 @@ const AdminFeedback = lazy(() => import("./components/admin/AdminFeedback"));
 const AdminDenuncias = lazy(() => import("./components/admin/AdminDenuncias"));
 const AdminLogs = lazy(() => import("./components/admin/AdminLogs"));
 const AdminConfig = lazy(() => import("./components/admin/AdminConfig"));
-const AdminCakto = lazy(() => import("./components/admin/AdminCakto"));
+// const AdminCakto = lazy(() => import("./components/admin/AdminCakto"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -128,7 +135,7 @@ const AppRoutes = () => {
         <Route path="jogos" element={<AdminJogos />} />
         <Route path="notificacoes" element={<AdminNotificacoes />} />
         <Route path="assinaturas" element={<AdminAssinaturas />} />
-        <Route path="cakto" element={<AdminCakto />} />
+        <Route path="cakto" element={<CaktoComingSoon />} />
         <Route path="premio" element={<AdminPremio />} />
         <Route path="feedback" element={<AdminFeedback />} />
         <Route path="analytics" element={<Analytics />} />
@@ -157,6 +164,10 @@ const AppRoutes = () => {
         <Route path="/mensagens/:conversationId" element={<Messages />} />
         <Route path="/marketplace" element={<Marketplace />} />
         <Route path="/marketplace/novo" element={<NewListing />} />
+        <Route path="/marketplace/meus" element={<MyListings />} />
+        <Route path="/marketplace/mensagens" element={<MarketplaceInbox />} />
+        <Route path="/marketplace/:listingId/editar" element={<EditListing />} />
+        <Route path="/marketplace/:listingId/chat" element={<MarketplaceChat />} />
         <Route path="/marketplace/:listingId" element={<MarketplaceListing />} />
         <Route path="/nucleos" element={<Nucleos />} />
         <Route path="/nucleo/:slug" element={<NucleoDetail />} />
@@ -171,16 +182,8 @@ const AppRoutes = () => {
         <Route path="/premium" element={<PremiumArea />} />
         <Route path="/produtos" element={<Produtos />} />
         <Route path="/produtos/:productId" element={<Navigate to="/produtos" replace />} />
-        <Route path="/comecar-a-vender" element={<Navigate to="/marketplace" replace />} />
-        <Route path="/produtor" element={<ProducerLayout />}>
-          <Route index element={<ProducerOverview />} />
-          <Route path="produtos" element={<ProducerProducts />} />
-          <Route path="vendas" element={<ProducerSales />} />
-          <Route path="clientes" element={<ProducerCustomers />} />
-          <Route path="financeiro" element={<ProducerFinance />} />
-          <Route path="assinaturas" element={<ProducerSubscriptions />} />
-          <Route path="configuracoes" element={<ProducerSettings />} />
-        </Route>
+        <Route path="/comecar-a-vender" element={<CaktoComingSoon />} />
+        <Route path="/produtor/*" element={<CaktoComingSoon />} />
 
         {/* Aliases EN / antigos / acentuados → rotas canônicas */}
         <Route path="/messages" element={<AliasRedirect to="/mensagens" />} />

@@ -1,8 +1,14 @@
 import { Link } from "react-router-dom";
-import { Store } from "lucide-react";
+import { Eye, Heart, MapPin, Store } from "lucide-react";
 import type { MarketplaceListing } from "@/hooks/useMarketplace";
-import { formatListingPrice, LISTING_CATEGORY_LABELS } from "@/lib/marketplace";
+import {
+  formatListingPrice,
+  LISTING_CATEGORY_LABELS,
+  LISTING_CONDITION_LABELS,
+} from "@/lib/marketplace";
 import { UserAvatar, ProfileName } from "@/components/profile/ProfileLink";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 
 type Seller = {
   user_id: string;
@@ -14,59 +20,110 @@ type Seller = {
 const MarketplaceListingCard = ({
   listing,
   seller,
+  isFavorite,
+  onToggleFavorite,
 }: {
   listing: MarketplaceListing;
   seller?: Seller;
+  isFavorite?: boolean;
+  onToggleFavorite?: (listingId: string) => void;
 }) => {
   const cover = listing.images[0];
 
   return (
-    <Link
-      to={`/marketplace/${listing.id}`}
-      className="group block rounded-xl overflow-hidden bg-[#121821] border border-white/5 hover:border-[#00C6FF]/40 transition-colors"
-    >
-      <div className="relative aspect-[16/10] bg-[#1b2430] overflow-hidden">
-        {cover ? (
-          <img
-            src={cover}
-            alt={listing.title}
-            className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform"
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center text-white/30">
-            <Store className="w-10 h-10" />
-          </div>
-        )}
-        {listing.views_count > 0 && (
-          <span className="absolute top-2 right-2 text-[10px] font-bold px-2 py-0.5 rounded-full bg-black/70 text-white">
-            {listing.views_count} {listing.views_count === 1 ? "view" : "views"}
-          </span>
-        )}
-      </div>
-      <div className="p-3">
-        <p className="text-[11px] text-white/45 mb-1 truncate">
-          {LISTING_CATEGORY_LABELS[listing.category] || listing.category}
-        </p>
-        <h2 className="text-sm font-semibold text-white line-clamp-2 min-h-10">{listing.title}</h2>
-        {seller && (
-          <div className="flex items-center gap-2 mt-2">
-            <UserAvatar
-              userId={seller.user_id}
-              name={seller.name}
-              avatarUrl={seller.avatar_url}
-              className="w-5 h-5"
+    <article className="group relative overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#00C6FF]/40 hover:shadow-lg hover:shadow-[#00C6FF]/10">
+      <Link to={`/marketplace/${listing.id}`} className="block">
+        <div className="relative aspect-[4/3] overflow-hidden bg-muted">
+          {cover ? (
+            <img
+              src={cover}
+              alt={listing.title}
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
             />
-            <ProfileName
-              userId={seller.user_id}
-              name={seller.name}
-              isVerified={seller.is_verified}
-              className="text-xs text-white/60"
-            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+              <Store className="h-10 w-10" />
+            </div>
+          )}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/70 to-transparent" />
+          <p className="absolute bottom-2 left-2 right-12 text-base font-extrabold tracking-tight text-white drop-shadow sm:text-lg">
+            {formatListingPrice(listing.price)}
+          </p>
+          {listing.is_negotiable && (
+            <span className="absolute left-2 top-2 rounded-full bg-black/65 px-2 py-0.5 text-[10px] font-semibold text-white">
+              Negociável
+            </span>
+          )}
+        </div>
+        <div className="space-y-2 p-3">
+          <div className="flex flex-wrap gap-1.5">
+            <Badge
+              variant="secondary"
+              className="bg-[#00C6FF]/15 text-[#007ea3] dark:text-[#7ae7ff]"
+            >
+              {LISTING_CATEGORY_LABELS[listing.category] || listing.category}
+            </Badge>
+            {listing.condition && (
+              <Badge variant="outline" className="text-[10px]">
+                {LISTING_CONDITION_LABELS[listing.condition] || listing.condition}
+              </Badge>
+            )}
           </div>
-        )}
-        <p className="mt-2 text-sm font-bold text-white">{formatListingPrice(listing.price)}</p>
-      </div>
-    </Link>
+          <h2 className="line-clamp-2 min-h-10 text-sm font-semibold leading-5 text-foreground">
+            {listing.title}
+          </h2>
+          {listing.location && (
+            <p className="flex items-center gap-1 truncate text-[11px] text-muted-foreground">
+              <MapPin className="h-3 w-3 shrink-0" />
+              {listing.location}
+            </p>
+          )}
+          <div className="flex items-center justify-between gap-2 pt-1">
+            {seller ? (
+              <div className="flex min-w-0 items-center gap-2">
+                <UserAvatar
+                  userId={seller.user_id}
+                  name={seller.name}
+                  avatarUrl={seller.avatar_url}
+                  className="h-6 w-6"
+                />
+                <ProfileName
+                  userId={seller.user_id}
+                  name={seller.name}
+                  isVerified={seller.is_verified}
+                  className="truncate text-xs text-muted-foreground"
+                />
+              </div>
+            ) : (
+              <span />
+            )}
+            {listing.views_count > 0 && (
+              <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+                <Eye className="h-3 w-3" />
+                {listing.views_count}
+              </span>
+            )}
+          </div>
+        </div>
+      </Link>
+      {onToggleFavorite && (
+        <button
+          type="button"
+          aria-label={isFavorite ? "Remover dos favoritos" : "Favoritar anúncio"}
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            onToggleFavorite(listing.id);
+          }}
+          className={cn(
+            "absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition-transform duration-200 hover:scale-105",
+            isFavorite && "text-[#FF007F]",
+          )}
+        >
+          <Heart className={cn("h-4 w-4", isFavorite && "fill-current")} />
+        </button>
+      )}
+    </article>
   );
 };
 

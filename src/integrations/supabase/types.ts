@@ -601,6 +601,32 @@ export type Database = {
           },
         ]
       }
+      marketplace_listing_views: {
+        Row: {
+          listing_id: string
+          user_id: string
+          viewed_at: string
+        }
+        Insert: {
+          listing_id: string
+          user_id: string
+          viewed_at?: string
+        }
+        Update: {
+          listing_id?: string
+          user_id?: string
+          viewed_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "marketplace_listing_views_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "marketplace_listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       marketplace_listings: {
         Row: {
           category: string
@@ -619,6 +645,8 @@ export type Database = {
           user_id: string
           views_count: number
           subcategory: string | null
+          approved_at: string | null
+          approved_by: string | null
         }
         Insert: {
           category: string
@@ -637,6 +665,8 @@ export type Database = {
           user_id: string
           views_count?: number
           subcategory?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
         }
         Update: {
           category?: string
@@ -655,6 +685,8 @@ export type Database = {
           user_id?: string
           views_count?: number
           subcategory?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
         }
         Relationships: []
       }
@@ -1365,6 +1397,7 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null
+          banner_url: string | null
           bio: string | null
           cakto_account_id: string | null
           cakto_account_status: string | null
@@ -1389,6 +1422,7 @@ export type Database = {
         }
         Insert: {
           avatar_url?: string | null
+          banner_url?: string | null
           bio?: string | null
           cakto_account_id?: string | null
           cakto_account_status?: string | null
@@ -1413,6 +1447,7 @@ export type Database = {
         }
         Update: {
           avatar_url?: string | null
+          banner_url?: string | null
           bio?: string | null
           cakto_account_id?: string | null
           cakto_account_status?: string | null
@@ -1485,6 +1520,7 @@ export type Database = {
           id: string
           reason: string
           reported_comment_id: string | null
+          reported_listing_id: string | null
           reported_post_id: string | null
           reported_user_id: string | null
           reporter_id: string | null
@@ -1495,6 +1531,7 @@ export type Database = {
           id?: string
           reason: string
           reported_comment_id?: string | null
+          reported_listing_id?: string | null
           reported_post_id?: string | null
           reported_user_id?: string | null
           reporter_id?: string | null
@@ -1505,6 +1542,7 @@ export type Database = {
           id?: string
           reason?: string
           reported_comment_id?: string | null
+          reported_listing_id?: string | null
           reported_post_id?: string | null
           reported_user_id?: string | null
           reporter_id?: string | null
@@ -1812,6 +1850,13 @@ export type Database = {
         }
         Returns: boolean
       }
+      increment_marketplace_listing_view: {
+        Args: { p_listing_id: string }
+        Returns: number
+      }
+      marketplace_can_access: { Args: never; Returns: boolean }
+      marketplace_is_public: { Args: never; Returns: boolean }
+      marketplace_require_approval: { Args: never; Returns: boolean }
       is_approved_producer: { Args: { _user_id: string }; Returns: boolean }
       is_nucleo_member: {
         Args: { _nucleo_id: string; _user_id: string }

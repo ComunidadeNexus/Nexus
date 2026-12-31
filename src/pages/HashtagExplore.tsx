@@ -16,6 +16,8 @@ interface Post {
   is_pinned: boolean;
   is_premium_only: boolean;
   user_id: string;
+  upvotes: number;
+  downvotes: number;
 }
 
 interface Profile {
@@ -138,11 +140,11 @@ const HashtagExplore = () => {
                   timeAgo={new Date(post.created_at).toLocaleDateString()}
                   title={""}
                   content={post.content || ""}
-                  votes={post.upvotes - post.downvotes}
+                  votes={(post.upvotes || 0) - (post.downvotes || 0)}
                   comments={post.comments_count || 0}
                   mediaUrl={post.media_url || undefined}
                   mediaType={post.media_type || undefined}
-                  userVote={userVotes[post.id] || null}
+                  userVote={userLikes[post.id] ? "upvote" : null}
                 />
               );
             })}

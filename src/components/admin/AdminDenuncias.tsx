@@ -56,11 +56,13 @@ const AdminDenuncias = () => {
                   </p>
                   <p className="text-sm text-muted-foreground">
                     Alvo:{" "}
-                    {report.reported_user_id
-                      ? "Usuário"
-                      : report.reported_post_id
-                        ? "Post"
-                        : "Comentário"}
+                    {report.reported_listing_id
+                      ? "Anúncio"
+                      : report.reported_user_id
+                        ? "Usuário"
+                        : report.reported_post_id
+                          ? "Post"
+                          : "Comentário"}
                   </p>
                 </div>
 
