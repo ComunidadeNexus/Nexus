@@ -85,8 +85,7 @@ assert(
   /path="\/marketplace\/novo"[\s\S]{0,80}<NewListing/.test(app),
   "creating a listing stays mounted",
 );
-assert(!adminSidebar.includes("/admin/cakto"), "Cakto leaves the admin menu");
-assert(app.includes("CaktoComingSoon"), "Cakto routes show Em breve");
 assert(!app.includes('path="/produtor"'), "producer panel is no longer a live nested route");
+assert(!app.includes('path="/produtos"'), "product checkout routes are gone");
 
 console.log("premiumNav tests passed");

@@ -900,115 +900,8 @@ export type Database = {
         }
         Relationships: []
       }
-      orders: {
-        Row: {
-          amount: number
-          buyer_email: string | null
-          buyer_id: string
-          checkout_url: string | null
-          created_at: string
-          currency: string
-          id: string
-          payment_provider: string
-          payment_status: string
-          plan_id: string | null
-          product_id: string | null
-          provider_offer_id: string | null
-          provider_subscription_id: string | null
-          provider_transaction_id: string | null
-          seller_id: string | null
-          updated_at: string
-        }
-        Insert: {
-          amount: number
-          buyer_email?: string | null
-          buyer_id: string
-          checkout_url?: string | null
-          created_at?: string
-          currency?: string
-          id?: string
-          payment_provider?: string
-          payment_status?: string
-          plan_id?: string | null
-          product_id?: string | null
-          provider_offer_id?: string | null
-          provider_subscription_id?: string | null
-          provider_transaction_id?: string | null
-          seller_id?: string | null
-          updated_at?: string
-        }
-        Update: {
-          amount?: number
-          buyer_email?: string | null
-          buyer_id?: string
-          checkout_url?: string | null
-          created_at?: string
-          currency?: string
-          id?: string
-          payment_provider?: string
-          payment_status?: string
-          plan_id?: string | null
-          product_id?: string | null
-          provider_offer_id?: string | null
-          provider_subscription_id?: string | null
-          provider_transaction_id?: string | null
-          seller_id?: string | null
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "orders_plan_id_fkey"
-            columns: ["plan_id"]
-            isOneToOne: false
-            referencedRelation: "plans"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "orders_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "producer_products"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      payment_webhook_events: {
-        Row: {
-          created_at: string
-          event_id: string
-          event_type: string
-          id: string
-          payload: Json
-          processed: boolean
-          processed_at: string | null
-          provider: string
-        }
-        Insert: {
-          created_at?: string
-          event_id: string
-          event_type: string
-          id?: string
-          payload?: Json
-          processed?: boolean
-          processed_at?: string | null
-          provider: string
-        }
-        Update: {
-          created_at?: string
-          event_id?: string
-          event_type?: string
-          id?: string
-          payload?: Json
-          processed?: boolean
-          processed_at?: string | null
-          provider?: string
-        }
-        Relationships: []
-      }
       plans: {
         Row: {
-          cakto_offer_id_monthly: string | null
-          cakto_offer_id_yearly: string | null
           created_at: string
           description: string | null
           features: Json
@@ -1021,8 +914,6 @@ export type Database = {
           stripe_price_id_yearly: string | null
         }
         Insert: {
-          cakto_offer_id_monthly?: string | null
-          cakto_offer_id_yearly?: string | null
           created_at?: string
           description?: string | null
           features?: Json
@@ -1035,8 +926,6 @@ export type Database = {
           stripe_price_id_yearly?: string | null
         }
         Update: {
-          cakto_offer_id_monthly?: string | null
-          cakto_offer_id_yearly?: string | null
           created_at?: string
           description?: string | null
           features?: Json
@@ -1179,240 +1068,20 @@ export type Database = {
         }
         Relationships: []
       }
-      producer_products: {
-        Row: {
-          cakto_offer_id: string | null
-          cakto_product_id: string | null
-          checkout_url: string | null
-          created_at: string
-          currency: string
-          description: string
-          id: string
-          price: number
-          producer_id: string
-          status: string
-          title: string
-          updated_at: string
-        }
-        Insert: {
-          cakto_offer_id?: string | null
-          cakto_product_id?: string | null
-          checkout_url?: string | null
-          created_at?: string
-          currency?: string
-          description?: string
-          id?: string
-          price: number
-          producer_id: string
-          status?: string
-          title: string
-          updated_at?: string
-        }
-        Update: {
-          cakto_offer_id?: string | null
-          cakto_product_id?: string | null
-          checkout_url?: string | null
-          created_at?: string
-          currency?: string
-          description?: string
-          id?: string
-          price?: number
-          producer_id?: string
-          status?: string
-          title?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      producer_profiles: {
-        Row: {
-          address: string | null
-          bank_data: Json
-          birth_date: string | null
-          business_name: string | null
-          cakto_account_id: string | null
-          cakto_account_status: string | null
-          city: string | null
-          created_at: string
-          document_status: string
-          email: string
-          full_name: string
-          id: string
-          kyc_status: string
-          phone: string | null
-          pix_key: string | null
-          postal_code: string | null
-          producer_type: string
-          review_notes: string | null
-          state: string | null
-          tax_id_hash: string
-          tax_id_last4: string
-          tax_id_type: string
-          terms_accepted_at: string | null
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          address?: string | null
-          bank_data?: Json
-          birth_date?: string | null
-          business_name?: string | null
-          cakto_account_id?: string | null
-          cakto_account_status?: string | null
-          city?: string | null
-          created_at?: string
-          document_status?: string
-          email: string
-          full_name: string
-          id?: string
-          kyc_status?: string
-          phone?: string | null
-          pix_key?: string | null
-          postal_code?: string | null
-          producer_type: string
-          review_notes?: string | null
-          state?: string | null
-          tax_id_hash: string
-          tax_id_last4: string
-          tax_id_type: string
-          terms_accepted_at?: string | null
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          address?: string | null
-          bank_data?: Json
-          birth_date?: string | null
-          business_name?: string | null
-          cakto_account_id?: string | null
-          cakto_account_status?: string | null
-          city?: string | null
-          created_at?: string
-          document_status?: string
-          email?: string
-          full_name?: string
-          id?: string
-          kyc_status?: string
-          phone?: string | null
-          pix_key?: string | null
-          postal_code?: string | null
-          producer_type?: string
-          review_notes?: string | null
-          state?: string | null
-          tax_id_hash?: string
-          tax_id_last4?: string
-          tax_id_type?: string
-          terms_accepted_at?: string | null
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      producer_transactions: {
-        Row: {
-          created_at: string
-          gateway_fee: number
-          gross_amount: number
-          id: string
-          order_id: string | null
-          platform_fee: number
-          producer_amount: number
-          producer_id: string
-          provider_transaction_id: string | null
-          status: string
-        }
-        Insert: {
-          created_at?: string
-          gateway_fee?: number
-          gross_amount?: number
-          id?: string
-          order_id?: string | null
-          platform_fee?: number
-          producer_amount?: number
-          producer_id: string
-          provider_transaction_id?: string | null
-          status?: string
-        }
-        Update: {
-          created_at?: string
-          gateway_fee?: number
-          gross_amount?: number
-          id?: string
-          order_id?: string | null
-          platform_fee?: number
-          producer_amount?: number
-          producer_id?: string
-          provider_transaction_id?: string | null
-          status?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "producer_transactions_order_id_fkey"
-            columns: ["order_id"]
-            isOneToOne: false
-            referencedRelation: "orders"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      product_entitlements: {
-        Row: {
-          created_at: string
-          id: string
-          order_id: string | null
-          product_id: string
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          order_id?: string | null
-          product_id: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          order_id?: string | null
-          product_id?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "product_entitlements_order_id_fkey"
-            columns: ["order_id"]
-            isOneToOne: false
-            referencedRelation: "orders"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "product_entitlements_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "producer_products"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       profiles: {
         Row: {
           avatar_url: string | null
           banner_url: string | null
           bio: string | null
-          cakto_account_id: string | null
-          cakto_account_status: string | null
-          cakto_customer_id: string | null
           created_at: string
           followers_count: number
           following_count: number
           id: string
           is_banned: boolean
-          is_producer: boolean
           is_verified: boolean
           karma: number
           level: number
           name: string | null
-          producer_status: string
           profile_categories: string[]
           social_links: Json
           updated_at: string
@@ -1424,20 +1093,15 @@ export type Database = {
           avatar_url?: string | null
           banner_url?: string | null
           bio?: string | null
-          cakto_account_id?: string | null
-          cakto_account_status?: string | null
-          cakto_customer_id?: string | null
           created_at?: string
           followers_count?: number
           following_count?: number
           id?: string
           is_banned?: boolean
-          is_producer?: boolean
           is_verified?: boolean
           karma?: number
           level?: number
           name?: string | null
-          producer_status?: string
           profile_categories?: string[]
           social_links?: Json
           updated_at?: string
@@ -1449,20 +1113,15 @@ export type Database = {
           avatar_url?: string | null
           banner_url?: string | null
           bio?: string | null
-          cakto_account_id?: string | null
-          cakto_account_status?: string | null
-          cakto_customer_id?: string | null
           created_at?: string
           followers_count?: number
           following_count?: number
           id?: string
           is_banned?: boolean
-          is_producer?: boolean
           is_verified?: boolean
           karma?: number
           level?: number
           name?: string | null
-          producer_status?: string
           profile_categories?: string[]
           social_links?: Json
           updated_at?: string
@@ -1653,8 +1312,6 @@ export type Database = {
           id: string
           interval: Database["public"]["Enums"]["plan_interval"]
           plan_id: string
-          provider: string
-          provider_subscription_id: string | null
           status: Database["public"]["Enums"]["subscription_status"]
           stripe_customer_id: string | null
           stripe_subscription_id: string | null
@@ -1669,8 +1326,6 @@ export type Database = {
           id?: string
           interval?: Database["public"]["Enums"]["plan_interval"]
           plan_id: string
-          provider?: string
-          provider_subscription_id?: string | null
           status?: Database["public"]["Enums"]["subscription_status"]
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
@@ -1685,8 +1340,6 @@ export type Database = {
           id?: string
           interval?: Database["public"]["Enums"]["plan_interval"]
           plan_id?: string
-          provider?: string
-          provider_subscription_id?: string | null
           status?: Database["public"]["Enums"]["subscription_status"]
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
@@ -1857,7 +1510,6 @@ export type Database = {
       marketplace_can_access: { Args: never; Returns: boolean }
       marketplace_is_public: { Args: never; Returns: boolean }
       marketplace_require_approval: { Args: never; Returns: boolean }
-      is_approved_producer: { Args: { _user_id: string }; Returns: boolean }
       is_nucleo_member: {
         Args: { _nucleo_id: string; _user_id: string }
         Returns: boolean
