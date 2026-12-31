@@ -645,6 +645,8 @@ export type Database = {
           user_id: string
           views_count: number
           subcategory: string | null
+          approved_at: string | null
+          approved_by: string | null
         }
         Insert: {
           category: string
@@ -663,6 +665,8 @@ export type Database = {
           user_id: string
           views_count?: number
           subcategory?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
         }
         Update: {
           category?: string
@@ -681,6 +685,8 @@ export type Database = {
           user_id?: string
           views_count?: number
           subcategory?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
         }
         Relationships: []
       }

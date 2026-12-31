@@ -39,9 +39,21 @@ assert(
   "admin listings can go live even with approval on",
 );
 assert(ownerCanSetListingStatus("active", "paused") === true, "owner can pause");
-assert(ownerCanSetListingStatus("paused", "active") === true, "owner can reactivate");
+assert(
+  ownerCanSetListingStatus("paused", "active") === true,
+  "owner can reactivate an approved listing",
+);
 assert(ownerCanSetListingStatus("active", "sold") === true, "owner can mark sold");
 assert(ownerCanSetListingStatus("pending", "active") === false, "owner cannot self-approve");
+assert(
+  ownerCanSetListingStatus("paused", "active", false) === false,
+  "owner cannot activate a listing that was never approved",
+);
 assert(ownerCanSetListingStatus("deleted", "active") === false, "deleted listings stay gone");
+assert(ownerCanSetListingStatus("removed", "active") === false, "moderated listings stay closed");
+assert(
+  ownerCanSetListingStatus("removed", "paused") === false,
+  "owner cannot touch a moderated listing",
+);
 
 console.log("marketplace access tests passed");

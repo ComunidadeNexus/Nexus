@@ -60,7 +60,8 @@ const STATUS_CONFIG: Record<string, { label: string; className: string }> = {
   pending: { label: "Em análise", className: "bg-amber-500/20 text-amber-400 border-amber-500/30" },
   active: { label: "Ativo", className: "bg-emerald-500/20 text-emerald-400 border-emerald-500/30" },
   sold: { label: "Vendido", className: "bg-blue-500/20 text-blue-400 border-blue-500/30" },
-  deleted: { label: "Deletado", className: "bg-red-500/20 text-red-400 border-red-500/30" },
+  deleted: { label: "Excluído", className: "bg-red-500/20 text-red-400 border-red-500/30" },
+  removed: { label: "Removido", className: "bg-red-500/20 text-red-400 border-red-500/30" },
   paused: { label: "Pausado", className: "bg-orange-500/20 text-orange-400 border-orange-500/30" },
 };
 
@@ -132,7 +133,7 @@ const AdminMarketplace = () => {
   };
 
   const handleDelete = async (id: string) => {
-    await supabase.from("marketplace_listings").update({ status: "deleted" }).eq("id", id);
+    await supabase.from("marketplace_listings").update({ status: "removed" }).eq("id", id);
     toast({ title: "Anúncio removido da vitrine" });
     setDeleteTarget(null);
     void fetchListings(search, filterStatus);
@@ -255,7 +256,8 @@ const AdminMarketplace = () => {
                 <SelectItem value="active">Ativos</SelectItem>
                 <SelectItem value="sold">Vendidos</SelectItem>
                 <SelectItem value="paused">Pausados</SelectItem>
-                <SelectItem value="deleted">Deletados</SelectItem>
+                <SelectItem value="deleted">Excluídos</SelectItem>
+                <SelectItem value="removed">Removidos</SelectItem>
               </SelectContent>
             </Select>
             <Button

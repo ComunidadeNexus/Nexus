@@ -75,7 +75,12 @@ const EditListingForm = () => {
     );
   }
 
-  if (!listing || listing.user_id !== user?.id) {
+  if (
+    !listing ||
+    listing.user_id !== user?.id ||
+    listing.status === "deleted" ||
+    listing.status === "removed"
+  ) {
     return (
       <div className="px-3 py-16 text-center">
         <Store className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />

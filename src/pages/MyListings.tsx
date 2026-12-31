@@ -32,8 +32,13 @@ const MyListingsContent = () => {
   const { listings, isLoading, error, refetch, updateStatus, deleteListing } = useMyListings();
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
 
-  const changeStatus = async (id: string, current: string, next: "active" | "paused" | "sold") => {
-    if (!ownerCanSetListingStatus(current, next)) {
+  const changeStatus = async (
+    id: string,
+    current: string,
+    next: "active" | "paused" | "sold",
+    approved: boolean,
+  ) => {
+    if (!ownerCanSetListingStatus(current, next, approved)) {
       toast.error("Este anúncio ainda está em análise.");
       return;
     }
@@ -131,7 +136,14 @@ const MyListingsContent = () => {
                       variant="outline"
                       size="sm"
                       className="min-h-10"
-                      onClick={() => void changeStatus(listing.id, listing.status, "paused")}
+                      onClick={() =>
+                        void changeStatus(
+                          listing.id,
+                          listing.status,
+                          "paused",
+                          Boolean(listing.approved_at),
+                        )
+                      }
                     >
                       <Pause className="h-4 w-4" />
                       Pausar
@@ -142,7 +154,14 @@ const MyListingsContent = () => {
                       variant="outline"
                       size="sm"
                       className="min-h-10"
-                      onClick={() => void changeStatus(listing.id, listing.status, "active")}
+                      onClick={() =>
+                        void changeStatus(
+                          listing.id,
+                          listing.status,
+                          "active",
+                          Boolean(listing.approved_at),
+                        )
+                      }
                     >
                       <Play className="h-4 w-4" />
                       Reativar
@@ -153,7 +172,14 @@ const MyListingsContent = () => {
                       variant="outline"
                       size="sm"
                       className="min-h-10"
-                      onClick={() => void changeStatus(listing.id, listing.status, "sold")}
+                      onClick={() =>
+                        void changeStatus(
+                          listing.id,
+                          listing.status,
+                          "sold",
+                          Boolean(listing.approved_at),
+                        )
+                      }
                     >
                       Marcar vendido
                     </Button>

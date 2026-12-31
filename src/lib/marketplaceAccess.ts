@@ -32,14 +32,19 @@ export function listingGoesLiveOnCreate(requireApproval: boolean, isAdmin: boole
   return isAdmin || !requireApproval;
 }
 
-export function ownerCanSetListingStatus(currentStatus: string, nextStatus: string): boolean {
+export function ownerCanSetListingStatus(
+  currentStatus: string,
+  nextStatus: string,
+  approved = true,
+): boolean {
   if (currentStatus === nextStatus) return true;
-  if (currentStatus === "deleted") return false;
+  if (currentStatus === "deleted" || currentStatus === "removed") return false;
   if (nextStatus === "deleted") return true;
+  if (nextStatus === "removed" || nextStatus === "pending") return false;
+  if (nextStatus === "active" && !approved) return false;
   if (currentStatus === "pending") {
     return nextStatus === "paused" || nextStatus === "deleted";
   }
-  if (nextStatus === "pending") return false;
   return ["active", "paused", "sold"].includes(nextStatus);
 }
 
@@ -48,5 +53,6 @@ export const LISTING_STATUS_LABELS: Record<string, string> = {
   active: "Ativo",
   paused: "Pausado",
   sold: "Vendido",
-  deleted: "Removido",
+  deleted: "Excluído",
+  removed: "Removido pela moderação",
 };

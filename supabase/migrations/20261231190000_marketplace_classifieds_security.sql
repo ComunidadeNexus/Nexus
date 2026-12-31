@@ -162,11 +162,35 @@ ALTER TABLE public.marketplace_listings
 
 ALTER TABLE public.marketplace_listings
   ADD CONSTRAINT marketplace_listings_status_check
-  CHECK (status IN ('pending', 'active', 'sold', 'paused', 'deleted'));
+  CHECK (status IN ('pending', 'active', 'sold', 'paused', 'deleted', 'removed'));
+
+ALTER TABLE public.marketplace_listings
+  ADD COLUMN IF NOT EXISTS approved_at timestamptz;
+
+ALTER TABLE public.marketplace_listings
+  ADD COLUMN IF NOT EXISTS approved_by uuid REFERENCES auth.users(id) ON DELETE SET NULL;
+
+-- Existing rows already on the board count as approved.
+UPDATE public.marketplace_listings
+SET approved_at = COALESCE(approved_at, created_at)
+WHERE approved_at IS NULL
+  AND status <> 'pending';
 
 -- ---------------------------------------------------------------------------
 -- View tracking (one counted view per user per listing)
 -- ---------------------------------------------------------------------------
+
+CREATE SCHEMA IF NOT EXISTS marketplace_private;
+REVOKE ALL ON SCHEMA marketplace_private FROM PUBLIC, anon, authenticated;
+GRANT USAGE ON SCHEMA marketplace_private TO postgres, service_role;
+
+CREATE TABLE IF NOT EXISTS marketplace_private.view_increment_guard (
+  listing_id uuid PRIMARY KEY,
+  txid bigint NOT NULL
+);
+
+REVOKE ALL ON TABLE marketplace_private.view_increment_guard FROM PUBLIC, anon, authenticated;
+GRANT ALL ON TABLE marketplace_private.view_increment_guard TO postgres, service_role;
 
 CREATE TABLE IF NOT EXISTS public.marketplace_listing_views (
   listing_id uuid NOT NULL REFERENCES public.marketplace_listings(id) ON DELETE CASCADE,
@@ -212,9 +236,7 @@ BEGIN
     RAISE EXCEPTION 'listing not found' USING ERRCODE = 'P0002';
   END IF;
 
-  IF listing_status <> 'active'
-     AND listing_owner <> uid
-     AND NOT public.marketplace_is_staff(uid) THEN
+  IF listing_status <> 'active' THEN
     RETURN COALESCE(new_count, 0);
   END IF;
 
@@ -227,10 +249,17 @@ BEGIN
   ON CONFLICT (listing_id, user_id) DO NOTHING;
 
   IF FOUND THEN
+    INSERT INTO marketplace_private.view_increment_guard (listing_id, txid)
+    VALUES (p_listing_id, txid_current())
+    ON CONFLICT (listing_id) DO UPDATE SET txid = EXCLUDED.txid;
+
     UPDATE public.marketplace_listings
     SET views_count = views_count + 1
     WHERE id = p_listing_id
     RETURNING views_count INTO new_count;
+
+    DELETE FROM marketplace_private.view_increment_guard
+    WHERE listing_id = p_listing_id;
   END IF;
 
   RETURN COALESCE(new_count, 0);
@@ -337,6 +366,8 @@ BEGIN
 
     NEW.views_count := 0;
     NEW.currency := COALESCE(NULLIF(NEW.currency, ''), 'BRL');
+    NEW.approved_at := NULL;
+    NEW.approved_by := NULL;
 
     IF staff THEN
       NEW.status := COALESCE(NEW.status, 'active');
@@ -344,6 +375,11 @@ BEGIN
       NEW.status := 'pending';
     ELSE
       NEW.status := 'active';
+    END IF;
+
+    IF NEW.status = 'active' THEN
+      NEW.approved_at := now();
+      NEW.approved_by := uid;
     END IF;
 
     IF NEW.images IS NULL THEN
@@ -359,6 +395,19 @@ BEGIN
   -- UPDATE
   NEW.user_id := OLD.user_id;
   NEW.created_at := OLD.created_at;
+
+  IF EXISTS (
+    SELECT 1
+    FROM marketplace_private.view_increment_guard g
+    WHERE g.listing_id = NEW.id
+      AND g.txid = txid_current()
+  ) AND NEW.views_count = OLD.views_count + 1 THEN
+    NEW := OLD;
+    NEW.views_count := OLD.views_count + 1;
+    NEW.updated_at := OLD.updated_at;
+    RETURN NEW;
+  END IF;
+
   NEW.views_count := OLD.views_count;
 
   IF NEW.images IS NULL THEN
@@ -369,16 +418,37 @@ BEGIN
   END IF;
 
   IF staff THEN
+    IF NEW.status = 'active' AND OLD.approved_at IS NULL THEN
+      NEW.approved_at := now();
+      NEW.approved_by := uid;
+    ELSE
+      NEW.approved_at := COALESCE(NEW.approved_at, OLD.approved_at);
+      NEW.approved_by := COALESCE(NEW.approved_by, OLD.approved_by);
+    END IF;
     RETURN NEW;
   END IF;
+
+  NEW.approved_at := OLD.approved_at;
+  NEW.approved_by := OLD.approved_by;
 
   IF uid IS NULL OR uid <> OLD.user_id THEN
     RAISE EXCEPTION 'not authorized' USING ERRCODE = '42501';
   END IF;
 
-  -- Owners cannot self-approve a pending listing.
-  IF OLD.status = 'pending' AND NEW.status = 'active' THEN
-    NEW.status := 'pending';
+  IF OLD.status IN ('deleted', 'removed') THEN
+    RAISE EXCEPTION 'listing is closed' USING ERRCODE = '42501';
+  END IF;
+
+  IF NEW.status = 'removed' THEN
+    RAISE EXCEPTION 'only staff can moderate a listing' USING ERRCODE = '42501';
+  END IF;
+
+  IF NEW.status = 'pending' AND OLD.status <> 'pending' THEN
+    RAISE EXCEPTION 'owner cannot send a listing back to pending' USING ERRCODE = '42501';
+  END IF;
+
+  IF NEW.status = 'active' AND OLD.approved_at IS NULL THEN
+    RAISE EXCEPTION 'listing is waiting for approval' USING ERRCODE = '42501';
   END IF;
 
   IF NEW.status NOT IN ('pending', 'active', 'sold', 'paused', 'deleted') THEN
@@ -434,7 +504,7 @@ BEGIN
     RAISE EXCEPTION 'listing not found';
   END IF;
 
-  IF listing_status = 'deleted' THEN
+  IF listing_status IN ('deleted', 'removed', 'pending') THEN
     RAISE EXCEPTION 'listing unavailable';
   END IF;
 
@@ -499,7 +569,10 @@ FOR UPDATE
 TO authenticated
 USING (
   public.marketplace_is_staff((SELECT auth.uid()))
-  OR user_id = (SELECT auth.uid())
+  OR (
+    user_id = (SELECT auth.uid())
+    AND status NOT IN ('deleted', 'removed')
+  )
 )
 WITH CHECK (
   public.marketplace_is_staff((SELECT auth.uid()))
@@ -510,10 +583,7 @@ CREATE POLICY marketplace_listings_delete
 ON public.marketplace_listings
 FOR DELETE
 TO authenticated
-USING (
-  public.marketplace_is_staff((SELECT auth.uid()))
-  OR user_id = (SELECT auth.uid())
-);
+USING (public.marketplace_is_staff((SELECT auth.uid())));
 
 CREATE POLICY marketplace_favorites_select
 ON public.marketplace_favorites

@@ -9,6 +9,8 @@ A migração `supabase/migrations/20261231190000_marketplace_classifieds_securit
 - Restringe upload no bucket `marketplace` à pasta do próprio usuário e a quem pode anunciar.
 - Cria `marketplace_public_enabled` (padrão `false`) e `marketplace_require_approval` (padrão `false`, anúncio novo entra `active`).
 - Acrescenta `reported_listing_id` em `reports`.
+- Impede o dono de reativar anúncio `removed` pela moderação e de ativar anúncio ainda sem `approved_at`.
+- Conta view só pela função `increment_marketplace_listing_view`, com guarda privada na mesma transação.
 
 ## Aplicar (quando o dono decidir)
 

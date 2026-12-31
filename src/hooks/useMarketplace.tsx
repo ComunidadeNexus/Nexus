@@ -4,7 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 
 export type ListingCategory = string;
 export type ListingCondition = "novo" | "usado" | "recondicionado";
-export type ListingStatus = "pending" | "active" | "sold" | "paused" | "deleted";
+export type ListingStatus = "pending" | "active" | "sold" | "paused" | "deleted" | "removed";
 
 export interface MarketplaceListing {
   id: string;
@@ -21,6 +21,7 @@ export interface MarketplaceListing {
   is_negotiable: boolean;
   status: string;
   views_count: number;
+  approved_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -60,6 +61,7 @@ function formatListingRow(listing: Record<string, unknown>): MarketplaceListing 
     is_negotiable: Boolean(listing.is_negotiable),
     status: String(listing.status ?? "active"),
     views_count: Number(listing.views_count ?? 0),
+    approved_at: (listing.approved_at as string | null) ?? null,
     created_at: String(listing.created_at ?? ""),
     updated_at: String(listing.updated_at ?? ""),
   };
@@ -459,6 +461,7 @@ export const useMyListings = () => {
         .select("*")
         .eq("user_id", user.id)
         .neq("status", "deleted")
+        .neq("status", "removed")
         .order("created_at", { ascending: false });
 
       if (queryError) throw queryError;

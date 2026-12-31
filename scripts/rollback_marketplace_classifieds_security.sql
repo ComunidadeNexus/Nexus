@@ -1,7 +1,7 @@
 -- Rollback for 20261231190000_marketplace_classifieds_security.sql
 -- Does NOT delete listings, messages, favorites, reports, or storage objects.
--- Pending listings stay pending; convert them first if the old check must return:
---   UPDATE public.marketplace_listings SET status = 'paused' WHERE status = 'pending';
+-- Pending/removed listings stay in place; convert them first if the old check must return:
+--   UPDATE public.marketplace_listings SET status = 'paused' WHERE status IN ('pending', 'removed');
 --
 -- Apply only in a controlled environment after reviewing. Production is not touched by the app PR.
 
@@ -97,6 +97,11 @@ DROP FUNCTION IF EXISTS public.marketplace_is_public();
 DROP FUNCTION IF EXISTS public.marketplace_setting_enabled(text, boolean);
 
 DROP TABLE IF EXISTS public.marketplace_listing_views;
+DROP TABLE IF EXISTS marketplace_private.view_increment_guard;
+DROP SCHEMA IF EXISTS marketplace_private;
+
+ALTER TABLE public.marketplace_listings DROP COLUMN IF EXISTS approved_at;
+ALTER TABLE public.marketplace_listings DROP COLUMN IF EXISTS approved_by;
 
 -- Keep reported_listing_id and pending status so existing rows stay valid.
 -- Storage policies restored to the original folder-only upload rule.
