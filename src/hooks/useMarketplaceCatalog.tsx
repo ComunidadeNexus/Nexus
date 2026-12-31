@@ -110,7 +110,12 @@ export function useMarketplaceCatalog(mode: CatalogMode = "storefront") {
   }, [fetchCatalog]);
 
   const categories = useMemo(() => {
-    const source = error ? (mode === "storefront" ? MARKETPLACE_CATEGORIES : []) : rows;
+    const source =
+      error || (mode === "storefront" && rows.length === 0)
+        ? mode === "storefront"
+          ? MARKETPLACE_CATEGORIES
+          : []
+        : rows;
     if (mode === "admin") return source;
     return source
       .filter((category) => category.isActive !== false)
@@ -177,7 +182,10 @@ export function useMarketplaceCatalog(mode: CatalogMode = "storefront") {
   };
 
   const deleteCategory = async (id: number) => {
-    const { error: deleteError } = await supabase.from("marketplace_categories").delete().eq("id", id);
+    const { error: deleteError } = await supabase
+      .from("marketplace_categories")
+      .delete()
+      .eq("id", id);
     if (deleteError) throw deleteError;
     await fetchCatalog();
   };

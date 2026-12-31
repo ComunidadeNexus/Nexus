@@ -65,7 +65,7 @@ const NewListingForm = () => {
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-3 pb-10 sm:px-0">
+    <div className="mx-auto w-full max-w-5xl px-3 pb-28 sm:px-0 md:pb-10">
       <button
         type="button"
         onClick={() => navigate(-1)}

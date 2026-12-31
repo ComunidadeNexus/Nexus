@@ -386,7 +386,7 @@ const MarketplaceListingForm = ({
         </Form>
       </div>
 
-      <aside className="rounded-xl border border-border bg-card p-4 h-fit lg:sticky lg:top-20">
+      <aside className="rounded-xl border border-border bg-card p-4 h-fit lg:sticky lg:top-20 mb-8 md:mb-0">
         <p className="text-xs uppercase tracking-wide text-muted-foreground mb-3">Prévia</p>
         <div className="aspect-[16/10] rounded-lg overflow-hidden bg-muted mb-3">
           {images[0] ? (

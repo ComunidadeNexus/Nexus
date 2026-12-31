@@ -109,7 +109,7 @@ const MarketplaceStorefront = () => {
   );
 
   return (
-    <div className="w-full min-h-[70vh] pb-10">
+    <div className="w-full min-h-[70vh] pb-28 md:pb-10">
       <div className="sticky top-14 z-30 mb-4 border-b border-border/80 bg-background/90 px-3 py-3 backdrop-blur-xl sm:px-0">
         <div className="flex items-center gap-2">
           <form onSubmit={submitSearch} className="relative min-w-0 flex-1">
@@ -138,7 +138,7 @@ const MarketplaceStorefront = () => {
             <span className="hidden sm:inline">Anunciar</span>
           </Button>
         </div>
-        <div className="mt-2 flex items-center gap-2 overflow-x-auto pb-1">
+        <div className="mt-2 flex flex-wrap items-center gap-2 pb-1">
           <button
             type="button"
             onClick={() => setCategoriesOpen(true)}

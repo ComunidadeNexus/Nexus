@@ -96,14 +96,16 @@ export function useMarketplaceChat(listingId?: string, otherUserId?: string | nu
         .from("marketplace_messages")
         .select("*")
         .eq("listing_id", listingId)
-        .or(
-          `and(sender_id.eq.${user.id},receiver_id.eq.${otherId}),and(sender_id.eq.${otherId},receiver_id.eq.${user.id})`,
-        )
         .order("created_at", { ascending: true });
       if (queryError) throw queryError;
-      setMessages((data || []) as MarketplaceChatMessage[]);
+      const thread = ((data || []) as MarketplaceChatMessage[]).filter(
+        (message) =>
+          (message.sender_id === user.id && message.receiver_id === otherId) ||
+          (message.sender_id === otherId && message.receiver_id === user.id),
+      );
+      setMessages(thread);
 
-      const unreadIds = (data || [])
+      const unreadIds = thread
         .filter((message) => message.receiver_id === user.id && !message.is_read)
         .map((message) => message.id);
       if (unreadIds.length > 0) {

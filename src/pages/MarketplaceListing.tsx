@@ -87,7 +87,7 @@ const MarketplaceListingDetail = () => {
   const canChat = Boolean(user && !isOwner && listing.status === "active");
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-3 pb-28 sm:px-0 md:pb-10">
+    <div className="mx-auto w-full max-w-4xl px-3 pb-44 sm:px-0 md:pb-10">
       <button
         type="button"
         onClick={() => navigate("/marketplace")}
