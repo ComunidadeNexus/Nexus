@@ -1,10 +1,10 @@
-import { useState, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 
 export type ListingCategory = string;
 export type ListingCondition = "novo" | "usado" | "recondicionado";
-export type ListingStatus = "active" | "sold" | "paused" | "deleted";
+export type ListingStatus = "pending" | "active" | "sold" | "paused" | "deleted";
 
 export interface MarketplaceListing {
   id: string;
@@ -32,6 +32,7 @@ interface ListingFilters {
   maxPrice?: number;
   search?: string;
   sortBy?: "recent" | "price_asc" | "price_desc" | "popular";
+  favoritesOnly?: boolean;
 }
 
 interface SellerInfo {
@@ -41,16 +42,60 @@ interface SellerInfo {
   is_verified: boolean;
 }
 
+function formatListingRow(listing: Record<string, unknown>): MarketplaceListing {
+  return {
+    id: String(listing.id),
+    user_id: String(listing.user_id),
+    title: String(listing.title ?? ""),
+    description: String(listing.description ?? ""),
+    price: Number(listing.price ?? 0),
+    currency: String(listing.currency ?? "BRL"),
+    category: String(listing.category ?? ""),
+    subcategory: (listing.subcategory as string | null) ?? null,
+    condition: (listing.condition as string | null) ?? null,
+    images: Array.isArray(listing.images)
+      ? (listing.images as unknown[]).map((img) => String(img))
+      : [],
+    location: (listing.location as string | null) ?? null,
+    is_negotiable: Boolean(listing.is_negotiable),
+    status: String(listing.status ?? "active"),
+    views_count: Number(listing.views_count ?? 0),
+    created_at: String(listing.created_at ?? ""),
+    updated_at: String(listing.updated_at ?? ""),
+  };
+}
+
+async function fetchSellers(userIds: string[]) {
+  const sellersMap: Record<string, SellerInfo> = {};
+  if (userIds.length === 0) return sellersMap;
+  const { data: profilesData } = await supabase
+    .from("profiles")
+    .select("user_id, name, avatar_url, is_verified")
+    .in("user_id", userIds);
+
+  (profilesData || []).forEach((profile) => {
+    sellersMap[profile.user_id] = {
+      user_id: profile.user_id,
+      name: profile.name,
+      avatar_url: profile.avatar_url,
+      is_verified: profile.is_verified,
+    };
+  });
+  return sellersMap;
+}
+
 export const useMarketplace = (filters?: ListingFilters) => {
   const { user } = useAuth();
   const [listings, setListings] = useState<MarketplaceListing[]>([]);
   const [sellers, setSellers] = useState<Record<string, SellerInfo>>({});
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const fetchListings = async () => {
+  const fetchListings = useCallback(async () => {
     try {
       setIsLoading(true);
+      setError(null);
 
       let query = supabase.from("marketplace_listings").select("*").eq("status", "active");
 
@@ -71,7 +116,10 @@ export const useMarketplace = (filters?: ListingFilters) => {
       }
 
       if (filters?.search) {
-        query = query.ilike("title", `%${filters.search}%`);
+        const term = filters.search.replace(/[%_,]/g, " ").trim();
+        if (term) {
+          query = query.or(`title.ilike.%${term}%,description.ilike.%${term}%`);
+        }
       }
 
       switch (filters?.sortBy) {
@@ -88,56 +136,50 @@ export const useMarketplace = (filters?: ListingFilters) => {
           query = query.order("created_at", { ascending: false });
       }
 
-      const { data, error } = await query;
+      const { data, error: queryError } = await query;
+      if (queryError) throw queryError;
 
-      if (error) throw error;
+      let formattedListings = (data || []).map((listing) =>
+        formatListingRow(listing as unknown as Record<string, unknown>),
+      );
 
-      // Parse images JSON
-      const formattedListings: MarketplaceListing[] = (data || []).map((listing) => ({
-        ...listing,
-        subcategory: listing.subcategory ?? null,
-        images: Array.isArray(listing.images)
-          ? (listing.images as unknown as string[]).map((img) => String(img))
-          : [],
-      }));
-
-      setListings(formattedListings);
-
-      // Fetch seller profiles
-      const userIds = [...new Set((data || []).map((l) => l.user_id))];
-      if (userIds.length > 0) {
-        const { data: profilesData } = await supabase
-          .from("profiles")
-          .select("user_id, name, avatar_url, is_verified")
-          .in("user_id", userIds);
-
-        const sellersMap: Record<string, SellerInfo> = {};
-        (profilesData || []).forEach((p) => {
-          sellersMap[p.user_id] = {
-            user_id: p.user_id,
-            name: p.name,
-            avatar_url: p.avatar_url,
-            is_verified: p.is_verified,
-          };
-        });
-        setSellers(sellersMap);
-      }
-
-      // Fetch user favorites
+      let favoriteIds = new Set<string>();
       if (user) {
         const { data: favoritesData } = await supabase
           .from("marketplace_favorites")
           .select("listing_id")
           .eq("user_id", user.id);
-
-        setFavorites(new Set((favoritesData || []).map((f) => f.listing_id)));
+        favoriteIds = new Set((favoritesData || []).map((favorite) => favorite.listing_id));
+        setFavorites(favoriteIds);
+      } else {
+        setFavorites(new Set());
       }
-    } catch (error) {
-      console.error("Error fetching listings:", error);
+
+      if (filters?.favoritesOnly) {
+        formattedListings = formattedListings.filter((listing) => favoriteIds.has(listing.id));
+      }
+
+      setListings(formattedListings);
+      setSellers(
+        await fetchSellers([...new Set(formattedListings.map((listing) => listing.user_id))]),
+      );
+    } catch (err) {
+      console.error("Error fetching listings:", err);
+      setError("Não foi possível carregar os anúncios. Tente de novo.");
+      setListings([]);
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [
+    user,
+    filters?.category,
+    filters?.subcategory,
+    filters?.minPrice,
+    filters?.maxPrice,
+    filters?.search,
+    filters?.sortBy,
+    filters?.favoritesOnly,
+  ]);
 
   const createListing = async (
     listing: Omit<
@@ -148,7 +190,7 @@ export const useMarketplace = (filters?: ListingFilters) => {
     if (!user) return { error: "Not authenticated", data: null };
 
     try {
-      const { data, error } = await supabase
+      const { data, error: insertError } = await supabase
         .from("marketplace_listings")
         .insert({
           ...listing,
@@ -158,13 +200,14 @@ export const useMarketplace = (filters?: ListingFilters) => {
         .select()
         .single();
 
-      if (error) throw error;
+      if (insertError) throw insertError;
 
       await fetchListings();
       return { data, error: null };
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Erro ao criar anúncio";
       console.error("Error creating listing:", err);
-      return { error: err.message, data: null };
+      return { error: message, data: null };
     }
   };
 
@@ -172,42 +215,43 @@ export const useMarketplace = (filters?: ListingFilters) => {
     if (!user) return { error: "Not authenticated" };
 
     try {
-      const { error } = await supabase
+      const { error: updateError } = await supabase
         .from("marketplace_listings")
         .update(updates)
         .eq("id", id)
         .eq("user_id", user.id);
 
-      if (error) throw error;
+      if (updateError) throw updateError;
 
       await fetchListings();
       return { error: null };
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Erro ao atualizar anúncio";
       console.error("Error updating listing:", err);
-      return { error: err.message };
+      return { error: message };
     }
   };
 
   const deleteListing = async (id: string) => {
     if (!user) return { error: "Not authenticated" };
 
-    // Atualização Otimista: Remove da UI imediatamente
     setListings((prev) => prev.filter((listing) => listing.id !== id));
 
     try {
-      const { error } = await supabase
+      const { error: deleteError } = await supabase
         .from("marketplace_listings")
         .update({ status: "deleted" as ListingStatus })
         .eq("id", id)
         .eq("user_id", user.id);
 
-      if (error) throw error;
+      if (deleteError) throw deleteError;
 
       await fetchListings();
       return { error: null };
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Erro ao excluir anúncio";
       console.error("Error deleting listing:", err);
-      return { error: err.message };
+      return { error: message };
     }
   };
 
@@ -216,12 +260,12 @@ export const useMarketplace = (filters?: ListingFilters) => {
 
     try {
       if (favorites.has(listingId)) {
-        // Remove favorite
-        await supabase
+        const { error: deleteError } = await supabase
           .from("marketplace_favorites")
           .delete()
           .eq("user_id", user.id)
           .eq("listing_id", listingId);
+        if (deleteError) throw deleteError;
 
         setFavorites((prev) => {
           const next = new Set(prev);
@@ -229,53 +273,50 @@ export const useMarketplace = (filters?: ListingFilters) => {
           return next;
         });
       } else {
-        // Add favorite
-        await supabase
+        const { error: insertError } = await supabase
           .from("marketplace_favorites")
           .insert({ user_id: user.id, listing_id: listingId });
+        if (insertError) throw insertError;
 
         setFavorites((prev) => new Set([...prev, listingId]));
       }
 
       return { error: null };
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Erro ao favoritar";
       console.error("Error toggling favorite:", err);
-      return { error: err.message };
+      return { error: message };
     }
   };
 
   const incrementViews = async (listingId: string) => {
     try {
-      // Increment views directly with update
-      const listing = listings.find((l) => l.id === listingId);
-      if (listing) {
-        await supabase
-          .from("marketplace_listings")
-          .update({ views_count: listing.views_count + 1 })
-          .eq("id", listingId);
+      const { data, error: rpcError } = await supabase.rpc("increment_marketplace_listing_view", {
+        p_listing_id: listingId,
+      });
+      if (rpcError) throw rpcError;
+      if (typeof data === "number") {
+        setListings((prev) =>
+          prev.map((listing) =>
+            listing.id === listingId ? { ...listing, views_count: data } : listing,
+          ),
+        );
       }
-    } catch (error) {
-      console.error("Error incrementing views:", error);
+    } catch (err) {
+      console.error("Error incrementing views:", err);
     }
   };
 
   useEffect(() => {
-    fetchListings();
-  }, [
-    user,
-    filters?.category,
-    filters?.subcategory,
-    filters?.minPrice,
-    filters?.maxPrice,
-    filters?.search,
-    filters?.sortBy,
-  ]);
+    void fetchListings();
+  }, [fetchListings]);
 
   return {
     listings,
     sellers,
     favorites,
     isLoading,
+    error,
     createListing,
     updateListing,
     deleteListing,
@@ -285,49 +326,185 @@ export const useMarketplace = (filters?: ListingFilters) => {
   };
 };
 
+export const useMarketplaceListing = (listingId?: string) => {
+  const { user } = useAuth();
+  const [listing, setListing] = useState<MarketplaceListing | null>(null);
+  const [seller, setSeller] = useState<SellerInfo | null>(null);
+  const [isFavorite, setIsFavorite] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchListing = useCallback(async () => {
+    if (!listingId) {
+      setListing(null);
+      setIsLoading(false);
+      return;
+    }
+
+    try {
+      setIsLoading(true);
+      setError(null);
+      const { data, error: queryError } = await supabase
+        .from("marketplace_listings")
+        .select("*")
+        .eq("id", listingId)
+        .maybeSingle();
+      if (queryError) throw queryError;
+      if (!data) {
+        setListing(null);
+        setSeller(null);
+        return;
+      }
+
+      const formatted = formatListingRow(data as unknown as Record<string, unknown>);
+      setListing(formatted);
+      const sellersMap = await fetchSellers([formatted.user_id]);
+      setSeller(sellersMap[formatted.user_id] || null);
+
+      if (user) {
+        const { data: favorite } = await supabase
+          .from("marketplace_favorites")
+          .select("id")
+          .eq("user_id", user.id)
+          .eq("listing_id", listingId)
+          .maybeSingle();
+        setIsFavorite(Boolean(favorite));
+      } else {
+        setIsFavorite(false);
+      }
+    } catch (err) {
+      console.error("Error fetching listing:", err);
+      setError("Não foi possível abrir este anúncio.");
+      setListing(null);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [listingId, user]);
+
+  useEffect(() => {
+    void fetchListing();
+  }, [fetchListing]);
+
+  const toggleFavorite = async () => {
+    if (!user || !listingId) return { error: "Not authenticated" };
+    try {
+      if (isFavorite) {
+        const { error: deleteError } = await supabase
+          .from("marketplace_favorites")
+          .delete()
+          .eq("user_id", user.id)
+          .eq("listing_id", listingId);
+        if (deleteError) throw deleteError;
+        setIsFavorite(false);
+      } else {
+        const { error: insertError } = await supabase
+          .from("marketplace_favorites")
+          .insert({ user_id: user.id, listing_id: listingId });
+        if (insertError) throw insertError;
+        setIsFavorite(true);
+      }
+      return { error: null };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Erro ao favoritar";
+      return { error: message };
+    }
+  };
+
+  const incrementViews = async () => {
+    if (!listingId) return;
+    try {
+      const { data, error: rpcError } = await supabase.rpc("increment_marketplace_listing_view", {
+        p_listing_id: listingId,
+      });
+      if (rpcError) throw rpcError;
+      if (typeof data === "number") {
+        setListing((prev) => (prev ? { ...prev, views_count: data } : prev));
+      }
+    } catch (err) {
+      console.error("Error incrementing views:", err);
+    }
+  };
+
+  return {
+    listing,
+    seller,
+    isFavorite,
+    isLoading,
+    error,
+    toggleFavorite,
+    incrementViews,
+    refetch: fetchListing,
+  };
+};
+
 export const useMyListings = () => {
   const { user } = useAuth();
   const [listings, setListings] = useState<MarketplaceListing[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const fetchMyListings = async () => {
-    if (!user) return;
+  const fetchMyListings = useCallback(async () => {
+    if (!user) {
+      setListings([]);
+      setIsLoading(false);
+      return;
+    }
 
     try {
       setIsLoading(true);
+      setError(null);
 
-      const { data, error } = await supabase
+      const { data, error: queryError } = await supabase
         .from("marketplace_listings")
         .select("*")
         .eq("user_id", user.id)
         .neq("status", "deleted")
         .order("created_at", { ascending: false });
 
-      if (error) throw error;
+      if (queryError) throw queryError;
 
-      const formattedListings: MarketplaceListing[] = (data || []).map((listing) => ({
-        ...listing,
-        subcategory: listing.subcategory ?? null,
-        images: Array.isArray(listing.images)
-          ? (listing.images as unknown as string[]).map((img) => String(img))
-          : [],
-      }));
-
-      setListings(formattedListings);
-    } catch (error) {
-      console.error("Error fetching my listings:", error);
+      setListings(
+        (data || []).map((listing) =>
+          formatListingRow(listing as unknown as Record<string, unknown>),
+        ),
+      );
+    } catch (err) {
+      console.error("Error fetching my listings:", err);
+      setError("Não foi possível carregar seus anúncios.");
     } finally {
       setIsLoading(false);
     }
+  }, [user]);
+
+  const updateStatus = async (id: string, status: ListingStatus) => {
+    if (!user) return { error: "Not authenticated" };
+    try {
+      const { error: updateError } = await supabase
+        .from("marketplace_listings")
+        .update({ status })
+        .eq("id", id)
+        .eq("user_id", user.id);
+      if (updateError) throw updateError;
+      await fetchMyListings();
+      return { error: null };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Erro ao atualizar anúncio";
+      return { error: message };
+    }
   };
 
+  const deleteListing = async (id: string) => updateStatus(id, "deleted");
+
   useEffect(() => {
-    fetchMyListings();
-  }, [user]);
+    void fetchMyListings();
+  }, [fetchMyListings]);
 
   return {
     listings,
     isLoading,
+    error,
     refetch: fetchMyListings,
+    updateStatus,
+    deleteListing,
   };
 };

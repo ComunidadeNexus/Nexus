@@ -11,7 +11,9 @@ const premiumPage = readFileSync(resolve("src/pages/PremiumArea.tsx"), "utf8");
 const marketplacePage = readFileSync(resolve("src/pages/Marketplace.tsx"), "utf8");
 const appLayout = readFileSync(resolve("src/components/layout/AppLayout.tsx"), "utf8");
 const adminMarketplace = readFileSync(resolve("src/components/admin/AdminMarketplace.tsx"), "utf8");
+const adminSidebar = readFileSync(resolve("src/components/admin/AdminSidebar.tsx"), "utf8");
 const app = readFileSync(resolve("src/App.tsx"), "utf8");
+const accessHook = readFileSync(resolve("src/hooks/useMarketplaceAccess.tsx"), "utf8");
 
 assert(sidebar.includes("Área Premium"), "feed sidebar still lists Área Premium");
 assert(
@@ -21,11 +23,11 @@ assert(
 assert(!sidebar.includes('to="/premium"'), "coming-soon Premium must not be a live sidebar link");
 assert(
   sidebar.includes("ComingSoonRow") && sidebar.includes('label="Marketplace"'),
-  "non-admin sidebar still marks Marketplace as Em breve",
+  "closed marketplace still marks Marketplace as Em breve",
 );
 assert(
-  sidebar.includes("isAdmin") && sidebar.includes('to="/marketplace"'),
-  "admin sidebar must open the live marketplace preview",
+  sidebar.includes("canAccessMarketplace") && sidebar.includes('to="/marketplace"'),
+  "sidebar opens marketplace when the public flag or admin preview allows it",
 );
 assert(
   sidebar.includes("ComingSoonRow") && sidebar.includes('label="Produtos"'),
@@ -46,8 +48,12 @@ assert(
 assert(!header.includes('navigate("/premium")'), "header must not open live Premium");
 assert(!header.includes('to="/premium"'), "header must not link to live Premium");
 assert(premiumPage.includes("Em breve"), "premium page itself is coming soon");
-assert(marketplacePage.includes("Em breve"), "non-admin marketplace page stays coming soon");
-assert(marketplacePage.includes("isAdmin"), "marketplace storefront is admin-gated");
+assert(
+  marketplacePage.includes("Em breve") ||
+    marketplacePage.includes("MarketplaceComingSoon") ||
+    marketplacePage.includes("MarketplaceGate"),
+  "closed marketplace still has a coming soon path",
+);
 assert(marketplacePage.includes("Categorias"), "storefront opens the categories panel");
 assert(marketplacePage.includes("MarketplaceCategoriesDialog"), "categories dialog is wired");
 assert(
@@ -59,11 +65,28 @@ assert(
     adminMarketplace.includes("AdminMarketplaceCategories"),
   "admin marketplace must configure storefront categories",
 );
-assert(app.includes("NewListing"), "admins can open the new listing form");
+assert(
+  adminMarketplace.includes("marketplace_public_enabled") ||
+    adminMarketplace.includes("MARKETPLACE_PUBLIC_SETTING"),
+  "admin can open the marketplace with the public flag",
+);
+assert(
+  accessHook.includes("marketplace_is_public"),
+  "storefront reads the public flag from the database",
+);
+assert(
+  app.includes("NewListing"),
+  "members can open the new listing form when the board is available",
+);
+assert(app.includes("MyListings"), "my listings route is mounted");
+assert(app.includes("MarketplaceChat"), "listing chat route is mounted");
 assert(app.includes("lazy(() => import"), "heavy pages are code-split");
 assert(
   /path="\/marketplace\/novo"[\s\S]{0,80}<NewListing/.test(app),
-  "creating a listing is mounted for the admin preview",
+  "creating a listing stays mounted",
 );
+assert(!adminSidebar.includes("/admin/cakto"), "Cakto leaves the admin menu");
+assert(app.includes("CaktoComingSoon"), "Cakto routes show Em breve");
+assert(!app.includes('path="/produtor"'), "producer panel is no longer a live nested route");
 
 console.log("premiumNav tests passed");

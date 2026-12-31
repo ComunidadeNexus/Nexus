@@ -61,6 +61,7 @@ export interface AdminReport {
   reported_user_id: string | null;
   reported_post_id: string | null;
   reported_comment_id: string | null;
+  reported_listing_id?: string | null;
   reason: string;
   status: string;
   created_at: string;
@@ -202,7 +203,8 @@ export const useAdminData = () => {
         walletsMap[w.user_id] = w.balance;
       });
 
-      const loginsMap: Record<string, { email: string | null; last_sign_in_at: string | null }> = {};
+      const loginsMap: Record<string, { email: string | null; last_sign_in_at: string | null }> =
+        {};
       if (userIds.length > 0) {
         const { data: loginsData, error: loginsError } = await supabase.rpc(
           "admin_list_member_logins",
@@ -343,7 +345,9 @@ export const useAdminData = () => {
       return true;
     }
 
-    const { error } = await supabase.from("user_roles").insert({ user_id: userId, role: "premium" });
+    const { error } = await supabase
+      .from("user_roles")
+      .insert({ user_id: userId, role: "premium" });
     if (error) {
       toast({ title: "Erro ao dar Premium", description: error.message, variant: "destructive" });
       return false;

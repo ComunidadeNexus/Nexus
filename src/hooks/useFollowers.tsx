@@ -87,7 +87,7 @@ export const useFollowers = (userId?: string) => {
   const followMutation = useMutation({
     mutationFn: async (targetId: string) => {
       const guard = canFollow(viewerId, targetId);
-      if (!guard.ok) {
+      if (guard.ok === false) {
         throw new Error(guard.reason === "self" ? "Cannot follow yourself" : "Not authenticated");
       }
 
@@ -182,7 +182,7 @@ export const useFollowers = (userId?: string) => {
 
   const follow = async (targetId: string) => {
     const guard = canFollow(viewerId, targetId);
-    if (!guard.ok) {
+    if (guard.ok === false) {
       return { error: guard.reason === "self" ? "Cannot follow yourself" : "Not authenticated" };
     }
     try {
