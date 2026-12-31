@@ -87,7 +87,11 @@ const AdminAssinaturas = () => {
     setLoadingPlans(true);
     const { data, error } = await supabase.from("plans").select("*").order("price_monthly");
     if (error) {
-      toast({ title: "Erro ao carregar planos", description: error.message, variant: "destructive" });
+      toast({
+        title: "Erro ao carregar planos",
+        description: error.message,
+        variant: "destructive",
+      });
       setPlans([]);
     } else {
       setPlans(data || []);
@@ -245,9 +249,7 @@ const AdminAssinaturas = () => {
           {plan.is_active ? "Visível para usuários" : "Inativo"}
         </Badge>
       </div>
-      {plan.description && (
-        <p className="text-xs text-muted-foreground mb-3">{plan.description}</p>
-      )}
+      {plan.description && <p className="text-xs text-muted-foreground mb-3">{plan.description}</p>}
       {Array.isArray(plan.features) && plan.features.length > 0 && (
         <ul className="space-y-1 mb-4">
           {plan.features.map((f: string, i: number) => (
@@ -548,8 +550,8 @@ const AdminAssinaturas = () => {
               <AlertTriangle className="w-5 h-5" /> Deletar Plano
             </DialogTitle>
             <DialogDescription>
-              O plano some da página de assinatura. Se alguém já assinou, o delete é bloqueado — nesse
-              caso desative o plano.
+              O plano some da página de assinatura. Se alguém já assinou, o delete é bloqueado —
+              nesse caso desative o plano.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

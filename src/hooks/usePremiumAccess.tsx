@@ -37,7 +37,10 @@ export const usePremiumAccess = () => {
 
         console.error("Error checking premium access:", error);
 
-        const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", user.id);
+        const { data: roles } = await supabase
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", user.id);
         if (cancelled) return;
         setHasAccess((roles || []).some((row) => row.role === "premium" || row.role === "admin"));
       } catch (err) {

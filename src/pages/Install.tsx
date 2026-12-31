@@ -94,9 +94,9 @@ const Install = () => {
                   <CardContent className="pt-6 space-y-2">
                     <p className="font-semibold text-foreground">Abra no Safari</p>
                     <p className="text-sm text-muted-foreground">
-                      No iPhone e iPad, a instalação só funciona pelo Safari. Se você está no Chrome,
-                      Instagram ou outro app, toque em <strong>Compartilhar / Abrir no Safari</strong>{" "}
-                      e depois volte nesta página.
+                      No iPhone e iPad, a instalação só funciona pelo Safari. Se você está no
+                      Chrome, Instagram ou outro app, toque em{" "}
+                      <strong>Compartilhar / Abrir no Safari</strong> e depois volte nesta página.
                     </p>
                   </CardContent>
                 </Card>
@@ -214,7 +214,9 @@ const Install = () => {
                       <Monitor className="w-6 h-6" />
                       No computador
                     </CardTitle>
-                    <CardDescription>Chrome, Edge ou outro navegador baseado em Chromium</CardDescription>
+                    <CardDescription>
+                      Chrome, Edge ou outro navegador baseado em Chromium
+                    </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-5">
                     <Step n={1} title="Ícone de instalação na barra de endereço">

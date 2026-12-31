@@ -77,7 +77,11 @@ export const PwaInstallBanner = () => {
                 navigate("/instalar");
               }}
             >
-              {platform === "ios" ? <Share className="w-4 h-4 mr-1.5" /> : <Download className="w-4 h-4 mr-1.5" />}
+              {platform === "ios" ? (
+                <Share className="w-4 h-4 mr-1.5" />
+              ) : (
+                <Download className="w-4 h-4 mr-1.5" />
+              )}
               Instalar
             </Button>
             <Button size="sm" variant="ghost" className="h-9" onClick={dismiss}>

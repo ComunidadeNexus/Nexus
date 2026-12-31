@@ -90,7 +90,10 @@ const ignoredKey = readIdentityHmacSecrets({
   IDENTITY_HMAC_SECRET: "  ",
   SUPABASE_SERVICE_ROLE_KEY: "service-role-must-not-be-hmac",
 });
-assert(ignoredKey.primary === null && ignoredKey.previous === null, "service role is not an HMAC key");
+assert(
+  ignoredKey.primary === null && ignoredKey.previous === null,
+  "service role is not an HMAC key",
+);
 assert(
   identityHashWritesEnabled({
     IDENTITY_HMAC_SECRET: "dedicated-secret",
@@ -112,12 +115,18 @@ assert(!/outra conta/i.test(messages), "messages do not reveal another account")
 
 assert(cpfFromRequestBody({ cpf: "111.111.111-11" }) === null, "repeated digits rejected");
 const synthetic = officialCpf("123456789");
-assert(cpfFromRequestBody({ cpf: formatCpf(synthetic) }) === synthetic, "formatted synthetic CPF accepted");
+assert(
+  cpfFromRequestBody({ cpf: formatCpf(synthetic) }) === synthetic,
+  "formatted synthetic CPF accepted",
+);
 
 const migration = read("supabase/migrations/20261231235000_identity_attempt_limits.sql");
 assert(migration.includes("digits_checked"), "new status added");
 assert(!/UPDATE\s+public\.identity_verifications\b/i.test(migration), "rows are not rewritten");
-assert(!/DELETE\s+FROM\s+public\.identity_verifications\b/i.test(migration), "rows are not deleted");
+assert(
+  !/DELETE\s+FROM\s+public\.identity_verifications\b/i.test(migration),
+  "rows are not deleted",
+);
 assert(migration.includes(`hour_count >= ${IDENTITY_ATTEMPT_HOUR_LIMIT}`), "hour limit matches");
 assert(migration.includes(`day_count >= ${IDENTITY_ATTEMPT_DAY_LIMIT}`), "day limit matches");
 

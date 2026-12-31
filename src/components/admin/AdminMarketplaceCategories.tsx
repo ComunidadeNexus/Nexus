@@ -1,11 +1,5 @@
 import { useMemo, useState } from "react";
-import {
-  ArrowLeft,
-  ImagePlus,
-  Pencil,
-  Plus,
-  Trash2,
-} from "lucide-react";
+import { ArrowLeft, ImagePlus, Pencil, Plus, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -129,10 +123,7 @@ const AdminMarketplaceCategories = () => {
     setItemOpen(true);
   };
 
-  const handleUpload = async (
-    file: File | undefined,
-    onUrl: (url: string) => void,
-  ) => {
+  const handleUpload = async (file: File | undefined, onUrl: (url: string) => void) => {
     if (!file) return;
     setUploading(true);
     try {
@@ -317,7 +308,10 @@ const AdminMarketplaceCategories = () => {
 
         <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6 gap-3">
           {selected.highlights.map((item) => (
-            <div key={item.id || item.slug} className="rounded-xl border border-white/10 bg-white/5 p-2">
+            <div
+              key={item.id || item.slug}
+              className="rounded-xl border border-white/10 bg-white/5 p-2"
+            >
               <div
                 className={`aspect-[16/10] rounded-lg overflow-hidden bg-gradient-to-br ${item.accent} ${
                   item.fit === "contain" ? "p-3 flex items-center justify-center" : ""
@@ -336,7 +330,12 @@ const AdminMarketplaceCategories = () => {
               <p className="mt-2 text-sm font-medium truncate">{item.label}</p>
               <p className="text-[11px] text-muted-foreground truncate">{item.slug}</p>
               <div className="mt-2 flex gap-1">
-                <Button size="sm" variant="ghost" className="h-8 px-2" onClick={() => openEditItem(item)}>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-8 px-2"
+                  onClick={() => openEditItem(item)}
+                >
                   <Pencil className="w-3.5 h-3.5" />
                 </Button>
                 <Button
@@ -413,7 +412,10 @@ const AdminMarketplaceCategories = () => {
                     type="number"
                     value={itemForm.sort_order}
                     onChange={(event) =>
-                      setItemForm((current) => ({ ...current, sort_order: Number(event.target.value) }))
+                      setItemForm((current) => ({
+                        ...current,
+                        sort_order: Number(event.target.value),
+                      }))
                     }
                   />
                 </div>
@@ -448,7 +450,9 @@ const AdminMarketplaceCategories = () => {
                 <Label>Ativo</Label>
                 <Switch
                   checked={itemForm.is_active}
-                  onCheckedChange={(is_active) => setItemForm((current) => ({ ...current, is_active }))}
+                  onCheckedChange={(is_active) =>
+                    setItemForm((current) => ({ ...current, is_active }))
+                  }
                 />
               </div>
             </div>
@@ -473,7 +477,10 @@ const AdminMarketplaceCategories = () => {
               <Button variant="ghost" onClick={() => setDeleteItemId(null)}>
                 Cancelar
               </Button>
-              <Button className="bg-red-600 hover:bg-red-700" onClick={() => void confirmDeleteItem()}>
+              <Button
+                className="bg-red-600 hover:bg-red-700"
+                onClick={() => void confirmDeleteItem()}
+              >
                 Excluir
               </Button>
             </DialogFooter>
@@ -519,7 +526,10 @@ const AdminMarketplaceCategories = () => {
                 {category.image ? (
                   <img src={category.image} alt="" className="w-full h-full object-cover" />
                 ) : (
-                  <MarketplaceCategoryIcon name={category.icon} className="w-6 h-6 text-violet-400" />
+                  <MarketplaceCategoryIcon
+                    name={category.icon}
+                    className="w-6 h-6 text-violet-400"
+                  />
                 )}
               </div>
               <div className="min-w-0 flex-1">
@@ -654,7 +664,10 @@ const AdminMarketplaceCategories = () => {
             <Button variant="ghost" onClick={() => setDeleteCategoryId(null)}>
               Cancelar
             </Button>
-            <Button className="bg-red-600 hover:bg-red-700" onClick={() => void confirmDeleteCategory()}>
+            <Button
+              className="bg-red-600 hover:bg-red-700"
+              onClick={() => void confirmDeleteCategory()}
+            >
               Excluir
             </Button>
           </DialogFooter>

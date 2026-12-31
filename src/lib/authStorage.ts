@@ -161,9 +161,9 @@ export function isAuthCallbackUrl(
   const hash = new URLSearchParams((location.hash ?? "").replace(/^#/, ""));
   return Boolean(
     search.get("code") ||
-      search.get("mode") === "reset" ||
-      hash.get("type") === "recovery" ||
-      hash.get("access_token"),
+    search.get("mode") === "reset" ||
+    hash.get("type") === "recovery" ||
+    hash.get("access_token"),
   );
 }
 

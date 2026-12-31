@@ -275,7 +275,9 @@ export const useConversation = (conversationId: string | null) => {
         .neq("user_id", userId)
         .maybeSingle();
 
-      const profileIds = [...new Set([...senderIds, otherParticipant?.user_id].filter(Boolean))] as string[];
+      const profileIds = [
+        ...new Set([...senderIds, otherParticipant?.user_id].filter(Boolean)),
+      ] as string[];
       if (profileIds.length === 0) {
         return;
       }
@@ -437,13 +439,9 @@ export const useDmUnreadCount = () => {
 
     const channel = supabase
       .channel(`dm-unread:${userId}:${crypto.randomUUID()}`)
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "direct_messages" },
-        () => {
-          void fetchCount();
-        },
-      )
+      .on("postgres_changes", { event: "*", schema: "public", table: "direct_messages" }, () => {
+        void fetchCount();
+      })
       .subscribe();
 
     return () => {

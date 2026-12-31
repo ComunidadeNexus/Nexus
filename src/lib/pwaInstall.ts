@@ -15,7 +15,10 @@ const isBrowser = typeof window !== "undefined";
 export const detectPwaPlatform = (): PwaPlatform => {
   if (!isBrowser) return "desktop";
   const ua = navigator.userAgent.toLowerCase();
-  if (/iphone|ipad|ipod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) {
+  if (
+    /iphone|ipad|ipod/.test(ua) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+  ) {
     return "ios";
   }
   if (/android/.test(ua)) return "android";
@@ -33,7 +36,8 @@ export const isStandalonePwa = () => {
   return (
     window.matchMedia("(display-mode: standalone)").matches ||
     window.matchMedia("(display-mode: fullscreen)").matches ||
-    ("standalone" in navigator && Boolean((navigator as Navigator & { standalone?: boolean }).standalone))
+    ("standalone" in navigator &&
+      Boolean((navigator as Navigator & { standalone?: boolean }).standalone))
   );
 };
 

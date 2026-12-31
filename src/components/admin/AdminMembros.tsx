@@ -436,7 +436,10 @@ const AdminMembros = () => {
                       <div className="min-w-0">
                         <p className="text-[11px] text-muted-foreground">CPF</p>
                         <p className="text-sm text-foreground truncate">
-                          {formatIdentityLabel(selectedUser.cpf_last4, selectedUser.identity_status)}
+                          {formatIdentityLabel(
+                            selectedUser.cpf_last4,
+                            selectedUser.identity_status,
+                          )}
                         </p>
                       </div>
                     </div>

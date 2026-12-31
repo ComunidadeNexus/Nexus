@@ -30,7 +30,9 @@ export const usePwaInstall = () => {
     return outcome === "accepted";
   }, []);
 
-  const promptEvent: BeforeInstallPromptEvent | null = canPrompt ? getDeferredInstallPrompt() : null;
+  const promptEvent: BeforeInstallPromptEvent | null = canPrompt
+    ? getDeferredInstallPrompt()
+    : null;
 
   return {
     platform,

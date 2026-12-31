@@ -100,57 +100,43 @@ export const MARKETPLACE_CATEGORIES: MarketplaceCategory[] = [
       game("diablo-iv", "Diablo IV", "from-[#1a0505] to-[#7a1515]", localCover("diablo-iv.jpg"), {
         popularOrder: 3,
       }),
-      game("arc-raiders", "Arc Raiders", "from-[#2a1808] to-[#c45a12]", localCover("arc-raiders.jpg"), {
-        popularOrder: 4,
-      }),
+      game(
+        "arc-raiders",
+        "Arc Raiders",
+        "from-[#2a1808] to-[#c45a12]",
+        localCover("arc-raiders.jpg"),
+        {
+          popularOrder: 4,
+        },
+      ),
       game("poe2", "Path of Exile 2", "from-[#140808] to-[#6b1d1d]", localCover("poe2.jpg"), {
         popularOrder: 5,
       }),
-      game(
-        "minecraft",
-        "Minecraft",
-        "from-[#3b6d2a] to-[#5d9c41]",
-        localCover("minecraft.jpg"),
-        { popularOrder: 6 },
-      ),
+      game("minecraft", "Minecraft", "from-[#3b6d2a] to-[#5d9c41]", localCover("minecraft.jpg"), {
+        popularOrder: 6,
+      }),
       game("poe", "Path Of Exile", "from-[#1b1208] to-[#8a6a2a]", localCover("poe.jpg"), {
         popularOrder: 7,
       }),
-      game(
-        "roblox",
-        "Roblox",
-        "from-[#111] to-[#e2231a]",
-        localCover("roblox.svg"),
-        { fit: "contain", popularOrder: 8 },
-      ),
-      game(
-        "steam",
-        "STEAM",
-        "from-[#0b1c2d] to-[#1b2838]",
-        localCover("steam.svg"),
-        { fit: "contain", popularOrder: 9 },
-      ),
-      game(
-        "valorant",
-        "Valorant",
-        "from-[#0f1923] to-[#ff4655]",
-        localCover("valorant.jpg"),
-        { popularOrder: 10 },
-      ),
-      game(
-        "lol",
-        "League of Legends",
-        "from-[#091428] to-[#c8aa6e]",
-        localCover("lol.png"),
-        { fit: "contain", popularOrder: 11 },
-      ),
-      game(
-        "fortnite",
-        "Fortnite",
-        "from-[#0b1030] to-[#5b4dff]",
-        localCover("fortnite.svg"),
-        { fit: "contain", popularOrder: 12 },
-      ),
+      game("roblox", "Roblox", "from-[#111] to-[#e2231a]", localCover("roblox.svg"), {
+        fit: "contain",
+        popularOrder: 8,
+      }),
+      game("steam", "STEAM", "from-[#0b1c2d] to-[#1b2838]", localCover("steam.svg"), {
+        fit: "contain",
+        popularOrder: 9,
+      }),
+      game("valorant", "Valorant", "from-[#0f1923] to-[#ff4655]", localCover("valorant.jpg"), {
+        popularOrder: 10,
+      }),
+      game("lol", "League of Legends", "from-[#091428] to-[#c8aa6e]", localCover("lol.png"), {
+        fit: "contain",
+        popularOrder: 11,
+      }),
+      game("fortnite", "Fortnite", "from-[#0b1030] to-[#5b4dff]", localCover("fortnite.svg"), {
+        fit: "contain",
+        popularOrder: 12,
+      }),
       game("cs2", "Counter-Strike 2", "from-[#111] to-[#de9b35]", steamCapsule(730)),
       game("gta-v", "Grand Theft Auto V", "from-[#102010] to-[#4aa03a]", steamCapsule(271590)),
       game("dota-2", "Dota 2", "from-[#111] to-[#c23c2a]", steamCapsule(570)),
@@ -284,10 +270,7 @@ export function getMarketplaceHighlight(
   return category.highlights.find((item) => item.slug === itemSlug) ?? null;
 }
 
-export function sortMarketplaceHighlights(
-  items: MarketplaceHighlight[],
-  sort: "popular" | "az",
-) {
+export function sortMarketplaceHighlights(items: MarketplaceHighlight[], sort: "popular" | "az") {
   if (sort === "az") {
     return [...items].sort((a, b) => a.label.localeCompare(b.label, "pt-BR"));
   }

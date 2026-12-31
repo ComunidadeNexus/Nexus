@@ -34,7 +34,11 @@ const FeedLayout = ({
 
         <main
           className={`flex-1 w-full min-w-0 ${
-            hideLeftSidebar ? "max-w-[1180px]" : hideRightSidebar ? "max-w-[1000px]" : "max-w-[640px]"
+            hideLeftSidebar
+              ? "max-w-[1180px]"
+              : hideRightSidebar
+                ? "max-w-[1000px]"
+                : "max-w-[640px]"
           }`}
         >
           {children}

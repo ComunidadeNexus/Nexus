@@ -134,7 +134,9 @@ const AdminPremio = () => {
               </div>
               <p className="font-semibold text-foreground">{item.title}</p>
               {item.description && (
-                <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{item.description}</p>
+                <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                  {item.description}
+                </p>
               )}
               <div className="flex flex-wrap gap-2 mt-3 mb-4">
                 <Badge variant="outline" className="text-xs border-white/10">
@@ -230,7 +232,9 @@ const AdminPremio = () => {
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label>{form.content_type === "video" ? "Link do vídeo *" : "Link do arquivo *"}</Label>
+              <Label>
+                {form.content_type === "video" ? "Link do vídeo *" : "Link do arquivo *"}
+              </Label>
               <Input
                 value={form.file_url}
                 onChange={(e) => setForm((f) => ({ ...f, file_url: e.target.value }))}

@@ -132,7 +132,10 @@ const Subscription = () => {
                 Mensal
               </Label>
               <Switch id="billing" checked={isYearly} onCheckedChange={setIsYearly} />
-              <Label htmlFor="billing" className={isYearly ? "font-medium" : "text-muted-foreground"}>
+              <Label
+                htmlFor="billing"
+                className={isYearly ? "font-medium" : "text-muted-foreground"}
+              >
                 Anual
                 <Badge variant="secondary" className="ml-2 bg-green-500/20 text-green-600">
                   2 meses grátis
@@ -196,7 +199,9 @@ const Subscription = () => {
               Nenhum plano disponível no momento.
             </p>
           ) : (
-            <div className={`grid gap-6 ${plans.length === 1 ? "max-w-md mx-auto" : "md:grid-cols-2 xl:grid-cols-3"}`}>
+            <div
+              className={`grid gap-6 ${plans.length === 1 ? "max-w-md mx-auto" : "md:grid-cols-2 xl:grid-cols-3"}`}
+            >
               {plans.map((plan) => {
                 const isCurrentPlan =
                   hasPremiumAccess ||
@@ -259,7 +264,11 @@ const Subscription = () => {
 
                     <CardFooter>
                       {hasPremiumAccess || isCurrentPlan ? (
-                        <Button className="w-full" variant="outline" onClick={() => navigate("/premium")}>
+                        <Button
+                          className="w-full"
+                          variant="outline"
+                          onClick={() => navigate("/premium")}
+                        >
                           Acessar Área Premium
                         </Button>
                       ) : (
