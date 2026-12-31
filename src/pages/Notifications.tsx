@@ -1,4 +1,4 @@
-import { useNotifications } from "@/hooks/useNotifications";
+import { useNotifications, type Notification } from "@/hooks/useNotifications";
 import NotificationItem from "@/components/notifications/NotificationItem";
 import { Button } from "@/components/ui/button";
 import { Bell, Loader2 } from "lucide-react";
@@ -8,7 +8,7 @@ const Notifications = () => {
   const { notifications, unreadCount, isLoading, markAllAsRead } = useNotifications();
   const navigate = useNavigate();
 
-  const handleNotificationClick = (notification: any) => {
+  const handleNotificationClick = (notification: Notification) => {
     if (notification.post_id) {
       navigate(`/comunidade`);
     } else if (notification.type === "message") {

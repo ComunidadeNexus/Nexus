@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
+import { readErrorMessage } from "@/lib/errorMessage";
 
 export interface GameDownload {
   id: string;
@@ -29,7 +30,7 @@ export const useGameDownloads = () => {
 
       if (error) throw error;
       setDownloads(data || []);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Error fetching game downloads:", error);
       toast({
         title: "Erro",
@@ -59,11 +60,11 @@ export const useGameDownloads = () => {
         description: "Jogo adicionado com sucesso!",
       });
       return true;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Error adding game download:", error);
       toast({
         title: "Erro",
-        description: error.message || "Falha ao adicionar o jogo.",
+        description: readErrorMessage(error, "Falha ao adicionar o jogo."),
         variant: "destructive",
       });
       return false;
@@ -81,7 +82,7 @@ export const useGameDownloads = () => {
         description: "Jogo removido com sucesso!",
       });
       return true;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Error deleting game download:", error);
       toast({
         title: "Erro",

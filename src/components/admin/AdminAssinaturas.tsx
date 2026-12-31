@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
 import { useToast } from "@/hooks/use-toast";
 import { CreditCard, Plus, Pencil, Trash2, AlertTriangle, Check, Crown } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -26,7 +27,7 @@ interface Plan {
   description: string | null;
   price_monthly: number;
   price_yearly: number;
-  features: any;
+  features: Json;
   is_active: boolean;
   stripe_price_id_monthly: string | null;
   stripe_price_id_yearly: string | null;
@@ -58,7 +59,7 @@ const emptyPlan = {
   description: "",
   price_monthly: 0,
   price_yearly: 0,
-  features: [],
+  features: [] as Json,
   is_active: true,
   stripe_price_id_monthly: "",
   stripe_price_id_yearly: "",
@@ -317,7 +318,7 @@ const AdminAssinaturas = () => {
         ].map((tab) => (
           <button
             key={tab.key}
-            onClick={() => setActiveTab(tab.key as any)}
+            onClick={() => setActiveTab(tab.key as "plans" | "subscriptions")}
             className={`px-4 py-2.5 text-sm font-medium rounded-t-lg border-b-2 transition-all ${
               activeTab === tab.key
                 ? "border-violet-500 text-violet-400 bg-violet-500/10"

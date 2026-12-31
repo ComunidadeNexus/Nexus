@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { readErrorMessage } from "@/lib/errorMessage";
 
 interface DirectMessage {
   id: string;
@@ -173,9 +174,9 @@ export const useDirectMessages = (options?: { enabled?: boolean; realtime?: bool
 
       await fetchConversations();
       return { error: null, conversationId: data };
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Error starting conversation:", err);
-      return { error: err.message, conversationId: null };
+      return { error: readErrorMessage(err, "Erro inesperado"), conversationId: null };
     }
   };
 
@@ -336,9 +337,9 @@ export const useConversation = (conversationId: string | null) => {
         .eq("id", conversationId);
 
       return { data, error: null };
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Error sending message:", err);
-      return { error: err.message };
+      return { error: readErrorMessage(err, "Erro inesperado") };
     }
   };
 

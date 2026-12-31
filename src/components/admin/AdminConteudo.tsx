@@ -104,7 +104,7 @@ const AdminConteudo = () => {
         ].map((tab) => (
           <button
             key={tab.key}
-            onClick={() => setActiveTab(tab.key as any)}
+            onClick={() => setActiveTab(tab.key as "posts" | "comments")}
             className={`px-4 py-2.5 text-sm font-medium rounded-t-lg border-b-2 transition-all ${
               activeTab === tab.key
                 ? "border-violet-500 text-violet-400 bg-violet-500/10"

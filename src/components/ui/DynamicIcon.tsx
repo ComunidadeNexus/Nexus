@@ -15,7 +15,7 @@ export const DynamicIcon: React.FC<DynamicIconProps> = ({ name, ...props }) => {
   if (!name) return null;
 
   const iconName = toPascalCase(name);
-  const IconComponent = (LucideIcons as any)[iconName];
+  const IconComponent = (LucideIcons as unknown as Record<string, React.FC<LucideProps>>)[iconName];
 
   if (!IconComponent) {
     // Fallback para emojis

@@ -7,6 +7,7 @@ import { Camera, ImageIcon, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
+import { readErrorMessage } from "@/lib/errorMessage";
 
 interface CreateStoryModalProps {
   open: boolean;
@@ -70,8 +71,8 @@ const CreateStoryModal = ({ open, onOpenChange, onSuccess }: CreateStoryModalPro
       setCaption("");
       setFile(null);
       setPreview(null);
-    } catch (error: any) {
-      toast.error("Erro ao publicar story: " + error.message);
+    } catch (error: unknown) {
+      toast.error("Erro ao publicar story: " + readErrorMessage(error, "erro desconhecido"));
     } finally {
       setLoading(false);
     }

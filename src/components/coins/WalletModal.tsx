@@ -16,6 +16,7 @@ import { supabase } from "@/integrations/supabase/client";
 import CoinBalance from "./CoinBalance";
 import CoinPackageCard from "./CoinPackageCard";
 import TransactionHistory from "./TransactionHistory";
+import { readErrorMessage } from "@/lib/errorMessage";
 
 interface WalletModalProps {
   trigger?: React.ReactNode;
@@ -72,11 +73,11 @@ const WalletModal = ({ trigger }: WalletModalProps) => {
       } else {
         throw new Error("No checkout URL returned");
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Checkout error:", error);
       toast({
         title: "Erro ao iniciar pagamento",
-        description: error.message || "Tente novamente mais tarde.",
+        description: readErrorMessage(error, "Tente novamente mais tarde."),
         variant: "destructive",
       });
     } finally {

@@ -47,7 +47,7 @@ const Messages = () => {
     setIsSending(false);
   };
 
-  const handleEmojiSelect = (emojiData: any) => {
+  const handleEmojiSelect = (emojiData: { emoji: string }) => {
     setNewMessage((prev) => prev + emojiData.emoji);
   };
 

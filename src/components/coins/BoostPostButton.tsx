@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useWallet } from "@/hooks/useWallet";
 import { useToast } from "@/hooks/use-toast";
+import { readErrorMessage } from "@/lib/errorMessage";
 
 interface BoostPostButtonProps {
   postId: string;
@@ -50,10 +51,10 @@ const BoostPostButton = ({ postId, onBoostSuccess }: BoostPostButtonProps) => {
       } else {
         throw new Error(result.error);
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "Erro",
-        description: error.message || "Não foi possível impulsionar o post.",
+        description: readErrorMessage(error, "Não foi possível impulsionar o post."),
         variant: "destructive",
       });
     } finally {
