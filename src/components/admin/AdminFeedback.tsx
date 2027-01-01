@@ -121,7 +121,12 @@ export default function AdminFeedback() {
                     </Badge>
                     <Select
                       defaultValue={item.status}
-                      onValueChange={(val: any) => updateFeedbackStatus(item.id, val)}
+                      onValueChange={(val) =>
+                        updateFeedbackStatus(
+                          item.id,
+                          val as "pending" | "reviewed" | "implemented" | "rejected",
+                        )
+                      }
                     >
                       <SelectTrigger className="w-[140px] h-8 text-xs bg-black/40 border-white/10">
                         <SelectValue placeholder="Mudar status" />

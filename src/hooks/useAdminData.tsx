@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
 import { useToast } from "@/hooks/use-toast";
 
 export interface AdminUser {
@@ -72,14 +73,14 @@ export interface AdminAuditLog {
   admin_id: string;
   action: string;
   target_id: string | null;
-  details: any;
+  details: Json;
   created_at: string;
 }
 
 export interface SystemSetting {
   id: string;
   key: string;
-  value: any;
+  value: Json;
   updated_at: string;
 }
 
@@ -550,7 +551,7 @@ export const useAdminData = () => {
         const { data } = await supabase
           .from("user_roles")
           .select("user_id")
-          .eq("role", targetRole as any);
+          .eq("role", targetRole as "user" | "premium" | "moderator" | "admin");
         userIds = data?.map((r) => r.user_id) || [];
       }
 
@@ -603,7 +604,7 @@ export const useAdminData = () => {
     }
   };
 
-  const logAdminAction = async (action: string, targetId?: string, details?: any) => {
+  const logAdminAction = async (action: string, targetId?: string, details?: Json) => {
     try {
       const { data: session } = await supabase.auth.getSession();
       if (!session.session?.user.id) return;
@@ -628,7 +629,7 @@ export const useAdminData = () => {
     }
   };
 
-  const updateSetting = async (key: string, value: any) => {
+  const updateSetting = async (key: string, value: Json) => {
     try {
       const { data: existing } = await supabase
         .from("system_settings")

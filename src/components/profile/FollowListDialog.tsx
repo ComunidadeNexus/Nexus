@@ -25,13 +25,7 @@ interface FollowListDialogProps {
   followingCount: number;
 }
 
-const PersonRow = ({
-  person,
-  onClose,
-}: {
-  person: Person;
-  onClose: () => void;
-}) => {
+const PersonRow = ({ person, onClose }: { person: Person; onClose: () => void }) => {
   const href = profilePath(person.userId);
   if (!href) return null;
   return (
@@ -143,7 +137,10 @@ const FollowListDialog = ({
         <DialogHeader>
           <DialogTitle>Rede</DialogTitle>
         </DialogHeader>
-        <Tabs value={tab} onValueChange={(value) => onTabChange(value as "followers" | "following")}>
+        <Tabs
+          value={tab}
+          onValueChange={(value) => onTabChange(value as "followers" | "following")}
+        >
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="followers">{formatFollowersLabel(followersCount)}</TabsTrigger>
             <TabsTrigger value="following">{formatFollowingLabel(followingCount)}</TabsTrigger>

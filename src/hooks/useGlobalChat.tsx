@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { readErrorMessage } from "@/lib/errorMessage";
 
 interface ChatMessage {
   id: string;
@@ -91,9 +92,9 @@ export const useGlobalChat = () => {
       if (error) throw error;
 
       return { data, error: null };
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Error sending message:", err);
-      return { error: err.message };
+      return { error: readErrorMessage(err, "Erro inesperado") };
     }
   };
 
@@ -110,9 +111,9 @@ export const useGlobalChat = () => {
       if (error) throw error;
 
       return { error: null };
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Error deleting message:", err);
-      return { error: err.message };
+      return { error: readErrorMessage(err, "Erro inesperado") };
     }
   };
 

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { readErrorMessage } from "@/lib/errorMessage";
 
 interface Wallet {
   id: string;
@@ -130,9 +131,9 @@ export const useWallet = () => {
       await fetchTransactions();
 
       return { success: true, error: null };
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Error spending coins:", error);
-      return { success: false, error: error.message };
+      return { success: false, error: readErrorMessage(error, "Erro inesperado") };
     }
   };
 

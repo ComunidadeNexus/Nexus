@@ -40,7 +40,7 @@ const CommentSection = ({ postId }: CommentSectionProps) => {
     });
   };
 
-  const handleEmojiSelect = (emojiData: any) => {
+  const handleEmojiSelect = (emojiData: { emoji: string }) => {
     setNewComment((prev) => prev + emojiData.emoji);
   };
 

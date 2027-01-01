@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
 import { useToast } from "@/hooks/use-toast";
 import { CreditCard, Plus, Pencil, Trash2, AlertTriangle, Check, Crown } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -26,12 +27,10 @@ interface Plan {
   description: string | null;
   price_monthly: number;
   price_yearly: number;
-  features: any;
+  features: Json;
   is_active: boolean;
   stripe_price_id_monthly: string | null;
   stripe_price_id_yearly: string | null;
-  cakto_offer_id_monthly: string | null;
-  cakto_offer_id_yearly: string | null;
 }
 
 interface Subscription {
@@ -60,12 +59,10 @@ const emptyPlan = {
   description: "",
   price_monthly: 0,
   price_yearly: 0,
-  features: [],
+  features: [] as Json,
   is_active: true,
   stripe_price_id_monthly: "",
   stripe_price_id_yearly: "",
-  cakto_offer_id_monthly: "",
-  cakto_offer_id_yearly: "",
 };
 
 const AdminAssinaturas = () => {
@@ -91,7 +88,11 @@ const AdminAssinaturas = () => {
     setLoadingPlans(true);
     const { data, error } = await supabase.from("plans").select("*").order("price_monthly");
     if (error) {
-      toast({ title: "Erro ao carregar planos", description: error.message, variant: "destructive" });
+      toast({
+        title: "Erro ao carregar planos",
+        description: error.message,
+        variant: "destructive",
+      });
       setPlans([]);
     } else {
       setPlans(data || []);
@@ -135,8 +136,6 @@ const AdminAssinaturas = () => {
       is_active: p.is_active,
       stripe_price_id_monthly: p.stripe_price_id_monthly || "",
       stripe_price_id_yearly: p.stripe_price_id_yearly || "",
-      cakto_offer_id_monthly: p.cakto_offer_id_monthly || "",
-      cakto_offer_id_yearly: p.cakto_offer_id_yearly || "",
     });
     setFeaturesText(
       Array.isArray(p.features) ? p.features.join("\n") : JSON.stringify(p.features, null, 2),
@@ -160,8 +159,6 @@ const AdminAssinaturas = () => {
         features,
         stripe_price_id_monthly: form.stripe_price_id_monthly || null,
         stripe_price_id_yearly: form.stripe_price_id_yearly || null,
-        cakto_offer_id_monthly: form.cakto_offer_id_monthly || null,
-        cakto_offer_id_yearly: form.cakto_offer_id_yearly || null,
       };
 
       if (form.is_active) {
@@ -253,9 +250,7 @@ const AdminAssinaturas = () => {
           {plan.is_active ? "Visível para usuários" : "Inativo"}
         </Badge>
       </div>
-      {plan.description && (
-        <p className="text-xs text-muted-foreground mb-3">{plan.description}</p>
-      )}
+      {plan.description && <p className="text-xs text-muted-foreground mb-3">{plan.description}</p>}
       {Array.isArray(plan.features) && plan.features.length > 0 && (
         <ul className="space-y-1 mb-4">
           {plan.features.map((f: string, i: number) => (
@@ -323,7 +318,7 @@ const AdminAssinaturas = () => {
         ].map((tab) => (
           <button
             key={tab.key}
-            onClick={() => setActiveTab(tab.key as any)}
+            onClick={() => setActiveTab(tab.key as "plans" | "subscriptions")}
             className={`px-4 py-2.5 text-sm font-medium rounded-t-lg border-b-2 transition-all ${
               activeTab === tab.key
                 ? "border-violet-500 text-violet-400 bg-violet-500/10"
@@ -522,26 +517,6 @@ const AdminAssinaturas = () => {
                 placeholder="Acesso ilimitado&#10;Chat exclusivo&#10;Badge premium"
               />
             </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <Label>Cakto offer ID mensal</Label>
-                <Input
-                  value={form.cakto_offer_id_monthly}
-                  onChange={(e) => setForm((f) => ({ ...f, cakto_offer_id_monthly: e.target.value }))}
-                  className="bg-white/5 border-white/10"
-                  placeholder="ID da oferta na Cakto"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label>Cakto offer ID anual</Label>
-                <Input
-                  value={form.cakto_offer_id_yearly}
-                  onChange={(e) => setForm((f) => ({ ...f, cakto_offer_id_yearly: e.target.value }))}
-                  className="bg-white/5 border-white/10"
-                  placeholder="ID da oferta na Cakto"
-                />
-              </div>
-            </div>
             <div className="flex items-center justify-between p-3 rounded-xl bg-white/5">
               <div>
                 <p className="text-sm font-medium text-foreground">Plano Ativo</p>
@@ -576,8 +551,8 @@ const AdminAssinaturas = () => {
               <AlertTriangle className="w-5 h-5" /> Deletar Plano
             </DialogTitle>
             <DialogDescription>
-              O plano some da página de assinatura. Se alguém já assinou, o delete é bloqueado — nesse
-              caso desative o plano.
+              O plano some da página de assinatura. Se alguém já assinou, o delete é bloqueado —
+              nesse caso desative o plano.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

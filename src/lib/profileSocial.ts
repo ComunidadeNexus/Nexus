@@ -41,10 +41,18 @@ export const SOCIAL_NETWORK_KEYS = [
 export type SocialNetworkKey = (typeof SOCIAL_NETWORK_KEYS)[number];
 
 export const SOCIAL_NETWORKS: { key: SocialNetworkKey; label: string; placeholder: string }[] = [
-  { key: "instagram", label: "Instagram", placeholder: "@seuusuario ou https://instagram.com/seuusuario" },
+  {
+    key: "instagram",
+    label: "Instagram",
+    placeholder: "@seuusuario ou https://instagram.com/seuusuario",
+  },
   { key: "twitter", label: "X / Twitter", placeholder: "@seuusuario ou https://x.com/seuusuario" },
   { key: "youtube", label: "YouTube", placeholder: "@canal ou https://youtube.com/@canal" },
-  { key: "linkedin", label: "LinkedIn", placeholder: "seuusuario ou https://linkedin.com/in/seuusuario" },
+  {
+    key: "linkedin",
+    label: "LinkedIn",
+    placeholder: "seuusuario ou https://linkedin.com/in/seuusuario",
+  },
   { key: "tiktok", label: "TikTok", placeholder: "@seuusuario ou https://tiktok.com/@seuusuario" },
   { key: "website", label: "Site", placeholder: "seusite.com ou https://seusite.com" },
 ];

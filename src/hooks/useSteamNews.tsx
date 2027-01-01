@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { readErrorMessage } from "@/lib/errorMessage";
 
 export interface SteamNewsItem {
   gid: string;
@@ -66,9 +67,9 @@ export function useSteamNews() {
 
         setNews(allNews);
         setLoading(false);
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error("Failed to fetch steam news:", err);
-        setError(err.message);
+        setError(readErrorMessage(err, "Erro inesperado"));
         setLoading(false);
       }
     };

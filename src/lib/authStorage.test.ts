@@ -290,10 +290,7 @@ function runSuccessfulSignInNeutralizesForceFlag() {
     isAuthCallbackUrl({ search: "?code=abc" }) === true,
     "OAuth PKCE code is an auth callback",
   );
-  assert(
-    isAuthCallbackUrl({ search: "?mode=reset" }) === true,
-    "reset mode is an auth callback",
-  );
+  assert(isAuthCallbackUrl({ search: "?mode=reset" }) === true, "reset mode is an auth callback");
   assert(
     isAuthCallbackUrl({ hash: "#type=recovery&access_token=tok" }) === true,
     "recovery hash is an auth callback",

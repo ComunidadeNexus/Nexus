@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { readErrorMessage } from "@/lib/errorMessage";
 
 export interface PlatformFeedback {
   id: string;
@@ -71,9 +72,9 @@ export const useFeedback = () => {
 
       if (error) throw error;
       return { success: true };
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Erro ao enviar dica:", error);
-      return { error: error.message };
+      return { error: readErrorMessage(error, "Erro inesperado") };
     }
   };
 
@@ -91,9 +92,9 @@ export const useFeedback = () => {
       setFeedbacks((prev) => prev.map((f) => (f.id === id ? { ...f, status } : f)));
 
       return { success: true };
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Erro ao atualizar status:", error);
-      return { error: error.message };
+      return { error: readErrorMessage(error, "Erro inesperado") };
     }
   };
 

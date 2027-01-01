@@ -151,7 +151,7 @@ async function resolveAdminRole(input: {
   signal?: AbortSignal;
 }): Promise<boolean | null> {
   const cached = getCachedAdminRole(input.userId);
-  let token = input.accessToken ?? "";
+  const token = input.accessToken ?? "";
   const signal = input.signal ?? new AbortController().signal;
 
   const attempt = async (accessToken: string) => {

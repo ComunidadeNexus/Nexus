@@ -70,10 +70,7 @@ const NucleoHeader = ({
               Gerenciar
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent
-            align="end"
-            className="w-48 bg-[#1A1A1A] border-gray-800 text-white"
-          >
+          <DropdownMenuContent align="end" className="w-48 bg-[#1A1A1A] border-gray-800 text-white">
             <DropdownMenuItem
               onSelect={() => setIsEditModalOpen(true)}
               className="hover:bg-[#2A2A2A] cursor-pointer"

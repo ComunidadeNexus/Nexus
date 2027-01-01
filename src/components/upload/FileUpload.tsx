@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Upload, X, Loader2, Image, Video, File } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { readErrorMessage } from "@/lib/errorMessage";
 
 interface FileUploadProps {
   bucket: string;
@@ -76,9 +77,9 @@ const FileUpload = ({
 
         onUpload(publicUrl, fileType);
         toast.success("Upload concluído!");
-      } catch (error: any) {
+      } catch (error: unknown) {
         console.error("Upload error:", error);
-        toast.error("Erro no upload: " + error.message);
+        toast.error("Erro no upload: " + readErrorMessage(error, "erro desconhecido"));
       } finally {
         setIsUploading(false);
       }

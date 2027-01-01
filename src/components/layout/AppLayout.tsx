@@ -27,10 +27,7 @@ const AppLayout = () => {
 
   return (
     <>
-      <FeedLayout
-        hideRightSidebar={hideRightSidebar}
-        flushMobile={flushMobile}
-      >
+      <FeedLayout hideRightSidebar={hideRightSidebar} flushMobile={flushMobile}>
         <Outlet />
       </FeedLayout>
       {!hideFabs && <FloatingHelpButtons />}

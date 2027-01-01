@@ -15,7 +15,6 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
-import { supabase } from "@/integrations/supabase/client";
 import { useSubscription } from "@/hooks/useSubscription";
 import { usePublicPlans, type PublicPlan } from "@/hooks/usePublicPlans";
 import { usePremiumAccess } from "@/hooks/usePremiumAccess";
@@ -74,24 +73,6 @@ const Subscription = () => {
     }
 
     setSubscribingTier(plan.id);
-    const offer = isYearly ? plan.cakto_offer_id_yearly : plan.cakto_offer_id_monthly;
-    if (offer) {
-      const { data, error } = await supabase.functions.invoke("cakto-checkout", {
-        body: { plan_id: plan.id, interval: isYearly ? "yearly" : "monthly" },
-      });
-      setSubscribingTier(null);
-      if (error || data?.error || !data?.checkout_url) {
-        toast({
-          title: "Erro ao iniciar assinatura",
-          description: data?.error || error?.message || "Tente novamente.",
-          variant: "destructive",
-        });
-        return;
-      }
-      window.location.href = data.checkout_url;
-      return;
-    }
-
     const { error } = await subscribe(checkoutTier(plan), isYearly ? "yearly" : "monthly");
 
     if (error) {
@@ -151,7 +132,10 @@ const Subscription = () => {
                 Mensal
               </Label>
               <Switch id="billing" checked={isYearly} onCheckedChange={setIsYearly} />
-              <Label htmlFor="billing" className={isYearly ? "font-medium" : "text-muted-foreground"}>
+              <Label
+                htmlFor="billing"
+                className={isYearly ? "font-medium" : "text-muted-foreground"}
+              >
                 Anual
                 <Badge variant="secondary" className="ml-2 bg-green-500/20 text-green-600">
                   2 meses grátis
@@ -215,7 +199,9 @@ const Subscription = () => {
               Nenhum plano disponível no momento.
             </p>
           ) : (
-            <div className={`grid gap-6 ${plans.length === 1 ? "max-w-md mx-auto" : "md:grid-cols-2 xl:grid-cols-3"}`}>
+            <div
+              className={`grid gap-6 ${plans.length === 1 ? "max-w-md mx-auto" : "md:grid-cols-2 xl:grid-cols-3"}`}
+            >
               {plans.map((plan) => {
                 const isCurrentPlan =
                   hasPremiumAccess ||
@@ -278,7 +264,11 @@ const Subscription = () => {
 
                     <CardFooter>
                       {hasPremiumAccess || isCurrentPlan ? (
-                        <Button className="w-full" variant="outline" onClick={() => navigate("/premium")}>
+                        <Button
+                          className="w-full"
+                          variant="outline"
+                          onClick={() => navigate("/premium")}
+                        >
                           Acessar Área Premium
                         </Button>
                       ) : (

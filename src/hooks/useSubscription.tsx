@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { readErrorMessage } from "@/lib/errorMessage";
 
 interface SubscriptionStatus {
   subscribed: boolean;
@@ -67,9 +68,9 @@ export const useSubscription = () => {
       } else {
         throw new Error("No checkout URL returned");
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Checkout error:", error);
-      return { success: false, error: error.message };
+      return { success: false, error: readErrorMessage(error, "Erro inesperado") };
     } finally {
       setIsCheckingOut(false);
     }
@@ -89,9 +90,9 @@ export const useSubscription = () => {
       } else {
         throw new Error("No portal URL returned");
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Portal error:", error);
-      return { success: false, error: error.message };
+      return { success: false, error: readErrorMessage(error, "Erro inesperado") };
     }
   };
 

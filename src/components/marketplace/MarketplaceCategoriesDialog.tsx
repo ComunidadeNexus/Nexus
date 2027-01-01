@@ -1,11 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import {
   MARKETPLACE_CATEGORIES,
@@ -44,9 +39,7 @@ const MarketplaceCategoriesDialog = ({
     }
   }, [open, activeCategory]);
 
-  const selected =
-    categories.find((category) => category.slug === selectedSlug) ||
-    categories[0];
+  const selected = categories.find((category) => category.slug === selectedSlug) || categories[0];
 
   const highlights = useMemo(() => {
     if (!selected) return [];
@@ -103,11 +96,7 @@ const MarketplaceCategoriesDialog = ({
                 className="flex flex-col items-center gap-2 min-w-[84px] shrink-0 pb-3 -mb-px"
               >
                 {category.image ? (
-                  <img
-                    src={category.image}
-                    alt=""
-                    className="w-7 h-7 rounded-md object-cover"
-                  />
+                  <img src={category.image} alt="" className="w-7 h-7 rounded-md object-cover" />
                 ) : (
                   <MarketplaceCategoryIcon
                     name={category.icon}
