@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Eye, Package, Pause, Pencil, Play, Store, Trash2 } from "lucide-react";
+import { Eye, Package, Pause, Pencil, Play, RefreshCw, Store, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -25,11 +25,13 @@ const statusClass: Record<string, string> = {
   active: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
   paused: "bg-orange-500/15 text-orange-600 dark:text-orange-400",
   sold: "bg-sky-500/15 text-sky-600 dark:text-sky-400",
+  expired: "bg-zinc-500/15 text-zinc-600 dark:text-zinc-300",
 };
 
 const MyListingsContent = () => {
   const navigate = useNavigate();
-  const { listings, isLoading, error, refetch, updateStatus, deleteListing } = useMyListings();
+  const { listings, isLoading, error, refetch, updateStatus, deleteListing, renewListing } =
+    useMyListings();
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
 
   const changeStatus = async (
@@ -61,7 +63,8 @@ const MyListingsContent = () => {
         <div>
           <h1 className="text-2xl font-bold sm:text-3xl">Meus anúncios</h1>
           <p className="text-sm text-muted-foreground">
-            Pause, reative, marque como vendido ou edite.
+            Pause, reative, renove, marque como vendido ou edite. Anúncios ativos expiram depois de
+            30 dias sem atualização.
           </p>
         </div>
         <Button
@@ -149,6 +152,22 @@ const MyListingsContent = () => {
                       Pausar
                     </Button>
                   )}
+                  {(listing.status === "active" || listing.status === "expired") && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="min-h-10"
+                      onClick={() => {
+                        void renewListing(listing.id).then(({ error: renewError }) => {
+                          if (renewError) toast.error(renewError);
+                          else toast.success("Anúncio renovado por mais 30 dias.");
+                        });
+                      }}
+                    >
+                      <RefreshCw className="h-4 w-4" />
+                      Renovar
+                    </Button>
+                  )}
                   {listing.status === "paused" && (
                     <Button
                       variant="outline"
@@ -167,23 +186,25 @@ const MyListingsContent = () => {
                       Reativar
                     </Button>
                   )}
-                  {listing.status !== "sold" && listing.status !== "pending" && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="min-h-10"
-                      onClick={() =>
-                        void changeStatus(
-                          listing.id,
-                          listing.status,
-                          "sold",
-                          Boolean(listing.approved_at),
-                        )
-                      }
-                    >
-                      Marcar vendido
-                    </Button>
-                  )}
+                  {listing.status !== "sold" &&
+                    listing.status !== "pending" &&
+                    listing.status !== "expired" && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="min-h-10"
+                        onClick={() =>
+                          void changeStatus(
+                            listing.id,
+                            listing.status,
+                            "sold",
+                            Boolean(listing.approved_at),
+                          )
+                        }
+                      >
+                        Marcar vendido
+                      </Button>
+                    )}
                   <Button
                     variant="ghost"
                     size="sm"

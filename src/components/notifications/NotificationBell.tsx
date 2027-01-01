@@ -11,6 +11,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useNotifications, Notification } from "@/hooks/useNotifications";
 import { useNavigate } from "react-router-dom";
 import NotificationItem from "./NotificationItem";
+import { listingChatPath } from "@/lib/marketplaceChat";
 import { cn } from "@/lib/utils";
 
 const NotificationBell = () => {
@@ -18,7 +19,11 @@ const NotificationBell = () => {
   const navigate = useNavigate();
 
   const handleNotificationClick = (notification: Notification) => {
-    if (notification.post_id) {
+    if (notification.listing_id && notification.type === "message") {
+      navigate(listingChatPath(notification.listing_id, notification.actor_id || undefined));
+    } else if (notification.listing_id) {
+      navigate("/marketplace/meus");
+    } else if (notification.post_id) {
       navigate(`/comunidade`);
     } else if (notification.type === "message") {
       navigate("/mensagens");

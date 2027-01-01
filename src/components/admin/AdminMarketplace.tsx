@@ -11,6 +11,8 @@ import {
   AlertTriangle,
   Tag,
   Settings2,
+  BadgeCheck,
+  Star,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -63,13 +65,34 @@ const STATUS_CONFIG: Record<string, { label: string; className: string }> = {
   deleted: { label: "Excluído", className: "bg-red-500/20 text-red-400 border-red-500/30" },
   removed: { label: "Removido", className: "bg-red-500/20 text-red-400 border-red-500/30" },
   paused: { label: "Pausado", className: "bg-orange-500/20 text-orange-400 border-orange-500/30" },
+  expired: { label: "Expirado", className: "bg-zinc-500/20 text-zinc-300 border-zinc-500/30" },
+};
+
+type SellerRow = {
+  user_id: string;
+  name: string | null;
+  is_verified: boolean;
+};
+
+type ReviewRow = {
+  id: string;
+  listing_id: string;
+  seller_id: string;
+  reviewer_id: string;
+  rating: number;
+  comment: string | null;
+  created_at: string;
 };
 
 const AdminMarketplace = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
-  const [tab, setTab] = useState<"listings" | "categories" | "settings">("listings");
+  const [tab, setTab] = useState<"listings" | "categories" | "settings" | "sellers" | "reviews">(
+    "listings",
+  );
   const [listings, setListings] = useState<Listing[]>([]);
+  const [sellers, setSellers] = useState<SellerRow[]>([]);
+  const [reviews, setReviews] = useState<ReviewRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
@@ -80,6 +103,8 @@ const AdminMarketplace = () => {
   useEffect(() => {
     void fetchListings();
     void fetchSettings();
+    void fetchSellers();
+    void fetchReviews();
   }, []);
 
   const fetchSettings = async () => {
@@ -132,6 +157,56 @@ const AdminMarketplace = () => {
     void fetchListings(search, filterStatus);
   };
 
+  const fetchSellers = async () => {
+    const { data: listingRows } = await supabase
+      .from("marketplace_listings")
+      .select("user_id")
+      .limit(200);
+    const ids = [...new Set((listingRows || []).map((row) => row.user_id))];
+    if (ids.length === 0) {
+      setSellers([]);
+      return;
+    }
+    const { data } = await supabase
+      .from("profiles")
+      .select("user_id, name, is_verified")
+      .in("user_id", ids)
+      .order("name");
+    setSellers((data || []) as SellerRow[]);
+  };
+
+  const toggleSellerVerified = async (userId: string, isVerified: boolean) => {
+    const { error } = await supabase
+      .from("profiles")
+      .update({ is_verified: !isVerified })
+      .eq("user_id", userId);
+    if (error) {
+      toast({ title: "Não foi possível atualizar o selo", variant: "destructive" });
+      return;
+    }
+    toast({ title: !isVerified ? "Selo de vendedor concedido" : "Selo de vendedor removido" });
+    void fetchSellers();
+  };
+
+  const fetchReviews = async () => {
+    const { data } = await supabase
+      .from("marketplace_seller_reviews")
+      .select("id, listing_id, seller_id, reviewer_id, rating, comment, created_at")
+      .order("created_at", { ascending: false })
+      .limit(100);
+    setReviews((data || []) as ReviewRow[]);
+  };
+
+  const removeReview = async (id: string) => {
+    const { error } = await supabase.from("marketplace_seller_reviews").delete().eq("id", id);
+    if (error) {
+      toast({ title: "Não foi possível remover a avaliação", variant: "destructive" });
+      return;
+    }
+    toast({ title: "Avaliação removida" });
+    void fetchReviews();
+  };
+
   const handleDelete = async (id: string) => {
     await supabase.from("marketplace_listings").update({ status: "removed" }).eq("id", id);
     toast({ title: "Anúncio removido da vitrine" });
@@ -180,6 +255,22 @@ const AdminMarketplace = () => {
         >
           <Settings2 className="w-4 h-4 mr-2" />
           Abertura e aprovação
+        </Button>
+        <Button
+          variant={tab === "sellers" ? "default" : "outline"}
+          onClick={() => setTab("sellers")}
+          className={tab === "sellers" ? "bg-violet-600 hover:bg-violet-700" : ""}
+        >
+          <BadgeCheck className="w-4 h-4 mr-2" />
+          Selos
+        </Button>
+        <Button
+          variant={tab === "reviews" ? "default" : "outline"}
+          onClick={() => setTab("reviews")}
+          className={tab === "reviews" ? "bg-violet-600 hover:bg-violet-700" : ""}
+        >
+          <Star className="w-4 h-4 mr-2" />
+          Avaliações
         </Button>
       </div>
 
@@ -256,6 +347,7 @@ const AdminMarketplace = () => {
                 <SelectItem value="active">Ativos</SelectItem>
                 <SelectItem value="sold">Vendidos</SelectItem>
                 <SelectItem value="paused">Pausados</SelectItem>
+                <SelectItem value="expired">Expirados</SelectItem>
                 <SelectItem value="deleted">Excluídos</SelectItem>
                 <SelectItem value="removed">Removidos</SelectItem>
               </SelectContent>
@@ -408,6 +500,60 @@ const AdminMarketplace = () => {
             </DialogContent>
           </Dialog>
         </>
+      ) : null}
+
+      {tab === "sellers" ? (
+        <div className="rounded-2xl border border-white/10 bg-white/5 divide-y divide-white/10">
+          {sellers.length === 0 ? (
+            <p className="p-6 text-sm text-muted-foreground">Nenhum vendedor encontrado.</p>
+          ) : (
+            sellers.map((seller) => (
+              <div key={seller.user_id} className="flex items-center justify-between gap-3 p-4">
+                <div>
+                  <p className="font-medium">{seller.name || "Vendedor"}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {seller.is_verified ? "Selo ativo" : "Sem selo"}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Label htmlFor={`verify-${seller.user_id}`}>Verificado</Label>
+                  <Switch
+                    id={`verify-${seller.user_id}`}
+                    checked={seller.is_verified}
+                    onCheckedChange={() =>
+                      void toggleSellerVerified(seller.user_id, seller.is_verified)
+                    }
+                  />
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      ) : null}
+
+      {tab === "reviews" ? (
+        <div className="space-y-3">
+          {reviews.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Nenhuma avaliação ainda.</p>
+          ) : (
+            reviews.map((review) => (
+              <div
+                key={review.id}
+                className="flex items-start justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 p-4"
+              >
+                <div>
+                  <p className="font-medium">{review.rating} de 5</p>
+                  <p className="text-sm text-muted-foreground">
+                    {review.comment || "Sem comentário"}
+                  </p>
+                </div>
+                <Button variant="ghost" size="sm" onClick={() => void removeReview(review.id)}>
+                  Remover
+                </Button>
+              </div>
+            ))
+          )}
+        </div>
       ) : null}
     </div>
   );

@@ -17,6 +17,17 @@
       "destination": "https://api.steampowered.com/:path*"
     },
     {
+      "source": "/marketplace/:listingId([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|WhatsApp|Twitterbot|Slackbot|TelegramBot|LinkedInBot|Discordbot|SkypeUriPreview|Googlebot|bingbot|Applebot|Iframely|Embedly|Pinterest|vkShare|redditbot).*"
+        }
+      ],
+      "destination": "/api/marketplace-og?listingId=:listingId"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

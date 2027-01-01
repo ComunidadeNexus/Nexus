@@ -25,6 +25,7 @@ import {
 import { MarketplaceCategoryIcon } from "@/components/marketplace/MarketplaceCategoryIcon";
 import MarketplaceCategoriesDialog from "@/components/marketplace/MarketplaceCategoriesDialog";
 import MarketplaceListingCard from "@/components/marketplace/MarketplaceListingCard";
+import { useSellerReputations } from "@/hooks/useSellerReputations";
 import { MarketplaceGridSkeleton } from "@/components/marketplace/MarketplaceListingSkeleton";
 import MarketplaceGate from "@/components/marketplace/MarketplaceGate";
 import { useMarketplaceCatalog } from "@/hooks/useMarketplaceCatalog";
@@ -64,6 +65,12 @@ const MarketplaceStorefront = () => {
       minPrice: Number.isFinite(minPrice) ? minPrice : undefined,
       maxPrice: Number.isFinite(maxPrice) ? maxPrice : undefined,
     });
+
+  const sellerIds = useMemo(
+    () => [...new Set(listings.map((listing) => listing.user_id))],
+    [listings],
+  );
+  const { reputationFor } = useSellerReputations(sellerIds);
 
   const stats = useMemo(() => {
     const sellersCount = new Set(listings.map((listing) => listing.user_id)).size;
@@ -344,6 +351,7 @@ const MarketplaceStorefront = () => {
                 key={listing.id}
                 listing={listing}
                 seller={sellers[listing.user_id]}
+                reputation={reputationFor(listing.user_id)}
                 isFavorite={favorites.has(listing.id)}
                 onToggleFavorite={(listingId) => void toggleFavorite(listingId)}
               />

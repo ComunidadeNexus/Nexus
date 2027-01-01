@@ -641,6 +641,8 @@ export type Database = {
           subcategory: string | null;
           approved_at: string | null;
           approved_by: string | null;
+          renewed_at: string;
+          expiry_warning_sent_at: string | null;
         };
         Insert: {
           category: string;
@@ -661,6 +663,8 @@ export type Database = {
           subcategory?: string | null;
           approved_at?: string | null;
           approved_by?: string | null;
+          renewed_at?: string;
+          expiry_warning_sent_at?: string | null;
         };
         Update: {
           category?: string;
@@ -681,8 +685,48 @@ export type Database = {
           subcategory?: string | null;
           approved_at?: string | null;
           approved_by?: string | null;
+          renewed_at?: string;
+          expiry_warning_sent_at?: string | null;
         };
         Relationships: [];
+      };
+      marketplace_seller_reviews: {
+        Row: {
+          comment: string | null;
+          created_at: string;
+          id: string;
+          listing_id: string;
+          rating: number;
+          reviewer_id: string;
+          seller_id: string;
+        };
+        Insert: {
+          comment?: string | null;
+          created_at?: string;
+          id?: string;
+          listing_id: string;
+          rating: number;
+          reviewer_id: string;
+          seller_id: string;
+        };
+        Update: {
+          comment?: string | null;
+          created_at?: string;
+          id?: string;
+          listing_id?: string;
+          rating?: number;
+          reviewer_id?: string;
+          seller_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "marketplace_seller_reviews_listing_id_fkey";
+            columns: ["listing_id"];
+            isOneToOne: false;
+            referencedRelation: "marketplace_listings";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       marketplace_messages: {
         Row: {
@@ -729,6 +773,7 @@ export type Database = {
           created_at: string;
           id: string;
           is_read: boolean;
+          listing_id: string | null;
           message: string | null;
           post_id: string | null;
           title: string;
@@ -741,6 +786,7 @@ export type Database = {
           created_at?: string;
           id?: string;
           is_read?: boolean;
+          listing_id?: string | null;
           message?: string | null;
           post_id?: string | null;
           title: string;
@@ -753,6 +799,7 @@ export type Database = {
           created_at?: string;
           id?: string;
           is_read?: boolean;
+          listing_id?: string | null;
           message?: string | null;
           post_id?: string | null;
           title?: string;
@@ -1504,6 +1551,14 @@ export type Database = {
       marketplace_can_access: { Args: never; Returns: boolean };
       marketplace_is_public: { Args: never; Returns: boolean };
       marketplace_require_approval: { Args: never; Returns: boolean };
+      marketplace_seller_reputation: {
+        Args: { p_seller_id: string };
+        Returns: { avg_rating: number; review_count: number }[];
+      };
+      renew_marketplace_listing: {
+        Args: { p_listing_id: string };
+        Returns: Database["public"]["Tables"]["marketplace_listings"]["Row"];
+      };
       is_nucleo_member: {
         Args: { _nucleo_id: string; _user_id: string };
         Returns: boolean;

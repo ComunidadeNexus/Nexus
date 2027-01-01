@@ -21,6 +21,7 @@ const getNotificationIcon = (type: Notification["type"]) => {
       return <UserPlus className="w-4 h-4 text-green-500" />;
     case "message":
       return <MessageCircle className="w-4 h-4 text-primary" />;
+    case "mention":
       return <AtSign className="w-4 h-4 text-purple-500" />;
     case "badge":
       return <Award className="w-4 h-4 text-yellow-500" />;
