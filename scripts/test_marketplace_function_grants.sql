@@ -5,7 +5,6 @@ DO $$
 DECLARE
   fn text;
   client_fns text[] := ARRAY[
-    'public.marketplace_is_public()',
     'public.marketplace_require_approval()',
     'public.marketplace_can_access()',
     'public.marketplace_is_staff(uuid)',
@@ -40,6 +39,14 @@ BEGIN
       RAISE EXCEPTION 'public can execute %', fn;
     END IF;
   END LOOP;
+
+  -- Crawlers read the public flag through RLS on active listings.
+  IF NOT has_function_privilege('anon', 'public.marketplace_is_public()', 'EXECUTE') THEN
+    RAISE EXCEPTION 'anon lost marketplace_is_public';
+  END IF;
+  IF NOT has_function_privilege('authenticated', 'public.marketplace_is_public()', 'EXECUTE') THEN
+    RAISE EXCEPTION 'authenticated cannot execute marketplace_is_public';
+  END IF;
 
   -- Public community helpers stay callable by anon because RLS policies TO public use them.
   IF NOT has_function_privilege('anon', 'public.has_premium_access(uuid)', 'EXECUTE') THEN

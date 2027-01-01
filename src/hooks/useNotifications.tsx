@@ -11,6 +11,7 @@ export interface Notification {
   actor_id: string | null;
   post_id: string | null;
   comment_id: string | null;
+  listing_id: string | null;
   is_read: boolean;
   created_at: string;
   actor?: {
@@ -153,6 +154,18 @@ export const useNotifications = () => {
               description: newNotification.message || "Você tem uma nova notificação!",
             });
           });
+        },
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "notifications",
+          filter: `user_id=eq.${user.id}`,
+        },
+        () => {
+          void fetchNotifications();
         },
       )
       .subscribe();

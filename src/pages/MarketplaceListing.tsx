@@ -10,6 +10,7 @@ import {
   MessageCircle,
   Pencil,
   Store,
+  BadgeCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -25,6 +26,9 @@ import { UserAvatar, ProfileName } from "@/components/profile/ProfileLink";
 import MarketplaceGate from "@/components/marketplace/MarketplaceGate";
 import ReportListingModal from "@/components/marketplace/ReportListingModal";
 import { MarketplaceDetailSkeleton } from "@/components/marketplace/MarketplaceListingSkeleton";
+import SellerReputationBadge from "@/components/marketplace/SellerReputation";
+import SellerReviewsPanel from "@/components/marketplace/SellerReviewsPanel";
+import { useSellerReputations } from "@/hooks/useSellerReputations";
 import { cn } from "@/lib/utils";
 
 const MarketplaceListingDetail = () => {
@@ -33,6 +37,7 @@ const MarketplaceListingDetail = () => {
   const { user } = useAuth();
   const { listing, seller, isFavorite, isLoading, error, toggleFavorite, incrementViews, refetch } =
     useMarketplaceListing(listingId);
+  const { reputationFor } = useSellerReputations(listing ? [listing.user_id] : []);
   const [activeImage, setActiveImage] = useState(0);
   const viewedId = useRef<string | null>(null);
 
@@ -231,6 +236,16 @@ const MarketplaceListingDetail = () => {
                     isVerified={seller.is_verified}
                     className="font-semibold"
                   />
+                  {seller.is_verified ? (
+                    <p className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-sky-500">
+                      <BadgeCheck className="h-3.5 w-3.5" />
+                      Vendedor verificado
+                    </p>
+                  ) : null}
+                  <SellerReputationBadge
+                    reputation={reputationFor(seller.user_id)}
+                    className="mt-1"
+                  />
                 </div>
               </div>
               <div className="flex flex-wrap gap-2 sm:ml-auto">
@@ -265,6 +280,8 @@ const MarketplaceListingDetail = () => {
               </div>
             </div>
           )}
+
+          {seller ? <SellerReviewsPanel listingId={listing.id} sellerId={seller.user_id} /> : null}
         </div>
       </div>
 

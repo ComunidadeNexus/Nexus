@@ -6,7 +6,10 @@ import {
   LISTING_CATEGORY_LABELS,
   LISTING_CONDITION_LABELS,
 } from "@/lib/marketplace";
+import { listingThumbUrl } from "@/lib/marketplaceListingForm";
+import type { SellerReputation } from "@/lib/marketplaceReputation";
 import { UserAvatar, ProfileName } from "@/components/profile/ProfileLink";
+import SellerReputationBadge from "@/components/marketplace/SellerReputation";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
@@ -20,15 +23,17 @@ type Seller = {
 const MarketplaceListingCard = ({
   listing,
   seller,
+  reputation,
   isFavorite,
   onToggleFavorite,
 }: {
   listing: MarketplaceListing;
   seller?: Seller;
+  reputation?: SellerReputation | null;
   isFavorite?: boolean;
   onToggleFavorite?: (listingId: string) => void;
 }) => {
-  const cover = listing.images[0];
+  const cover = listing.images[0] ? listingThumbUrl(listing.images[0]) : "";
 
   return (
     <article className="group relative overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#00C6FF]/40 hover:shadow-lg hover:shadow-[#00C6FF]/10">
@@ -39,6 +44,11 @@ const MarketplaceListingCard = ({
               src={cover}
               alt={listing.title}
               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+              onError={(event) => {
+                if (listing.images[0] && event.currentTarget.src !== listing.images[0]) {
+                  event.currentTarget.src = listing.images[0];
+                }
+              }}
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center text-muted-foreground">
@@ -87,12 +97,15 @@ const MarketplaceListingCard = ({
                   avatarUrl={seller.avatar_url}
                   className="h-6 w-6"
                 />
-                <ProfileName
-                  userId={seller.user_id}
-                  name={seller.name}
-                  isVerified={seller.is_verified}
-                  className="truncate text-xs text-muted-foreground"
-                />
+                <div className="min-w-0">
+                  <ProfileName
+                    userId={seller.user_id}
+                    name={seller.name}
+                    isVerified={seller.is_verified}
+                    className="truncate text-xs text-muted-foreground"
+                  />
+                  <SellerReputationBadge reputation={reputation} />
+                </div>
               </div>
             ) : (
               <span />

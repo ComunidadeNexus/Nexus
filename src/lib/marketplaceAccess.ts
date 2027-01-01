@@ -40,10 +40,14 @@ export function ownerCanSetListingStatus(
   if (currentStatus === nextStatus) return true;
   if (currentStatus === "deleted" || currentStatus === "removed") return false;
   if (nextStatus === "deleted") return true;
-  if (nextStatus === "removed" || nextStatus === "pending") return false;
+  if (nextStatus === "removed" || nextStatus === "pending" || nextStatus === "expired")
+    return false;
   if (nextStatus === "active" && !approved) return false;
   if (currentStatus === "pending") {
     return nextStatus === "paused" || nextStatus === "deleted";
+  }
+  if (currentStatus === "expired") {
+    return nextStatus === "active" || nextStatus === "sold" || nextStatus === "deleted";
   }
   return ["active", "paused", "sold"].includes(nextStatus);
 }
@@ -55,4 +59,5 @@ export const LISTING_STATUS_LABELS: Record<string, string> = {
   sold: "Vendido",
   deleted: "Excluído",
   removed: "Removido pela moderação",
+  expired: "Expirado",
 };

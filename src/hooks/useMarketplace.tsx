@@ -4,7 +4,8 @@ import { useAuth } from "@/contexts/AuthContext";
 
 export type ListingCategory = string;
 export type ListingCondition = "novo" | "usado" | "recondicionado";
-export type ListingStatus = "pending" | "active" | "sold" | "paused" | "deleted" | "removed";
+export type ListingStatus =
+  "pending" | "active" | "sold" | "paused" | "deleted" | "removed" | "expired";
 
 export interface MarketplaceListing {
   id: string;
@@ -24,6 +25,7 @@ export interface MarketplaceListing {
   approved_at: string | null;
   created_at: string;
   updated_at: string;
+  renewed_at: string | null;
 }
 
 interface ListingFilters {
@@ -64,6 +66,7 @@ function formatListingRow(listing: Record<string, unknown>): MarketplaceListing 
     approved_at: (listing.approved_at as string | null) ?? null,
     created_at: String(listing.created_at ?? ""),
     updated_at: String(listing.updated_at ?? ""),
+    renewed_at: (listing.renewed_at as string | null) ?? null,
   };
 }
 
@@ -498,6 +501,21 @@ export const useMyListings = () => {
 
   const deleteListing = async (id: string) => updateStatus(id, "deleted");
 
+  const renewListing = async (id: string) => {
+    if (!user) return { error: "Not authenticated" };
+    try {
+      const { error: rpcError } = await supabase.rpc("renew_marketplace_listing", {
+        p_listing_id: id,
+      });
+      if (rpcError) throw rpcError;
+      await fetchMyListings();
+      return { error: null };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Erro ao renovar anúncio";
+      return { error: message };
+    }
+  };
+
   useEffect(() => {
     void fetchMyListings();
   }, [fetchMyListings]);
@@ -509,5 +527,6 @@ export const useMyListings = () => {
     refetch: fetchMyListings,
     updateStatus,
     deleteListing,
+    renewListing,
   };
 };
