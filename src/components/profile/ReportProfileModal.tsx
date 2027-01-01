@@ -40,13 +40,13 @@ const ReportProfileModal = ({ reportedUserId, reportedUserName }: ReportProfileM
     setIsSubmitting(true);
 
     try {
-      // Tentar salvar no Supabase (ignoramos erro se a tabela 'reports' não existir ainda)
-      await supabase.from("reports").insert({
+      const { error } = await supabase.from("reports").insert({
         reporter_id: user.id,
         reported_user_id: reportedUserId,
         reason: reason.trim(),
         status: "pending",
       });
+      if (error) throw error;
 
       toast.success(`Denúncia contra ${reportedUserName} enviada. Analisaremos em breve.`);
       setIsOpen(false);
