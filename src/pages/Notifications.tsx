@@ -15,7 +15,7 @@ const Notifications = () => {
     } else if (notification.listing_id) {
       navigate("/marketplace/meus");
     } else if (notification.post_id) {
-      navigate(`/comunidade`);
+      navigate(`/post/${notification.post_id}`);
     } else if (notification.type === "message") {
       navigate("/mensagens");
     } else if (notification.type === "follow" && notification.actor_id) {

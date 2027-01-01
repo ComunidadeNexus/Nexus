@@ -18,6 +18,7 @@ import {
   BookOpen,
   Smartphone,
   Package,
+  Target,
   type LucideIcon,
 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
@@ -166,6 +167,10 @@ const LeftSidebar = ({
             <span className="font-semibold text-transparent bg-clip-text bg-gradient-to-r from-red-400 to-orange-600">
               Ao Vivo (Twitch)
             </span>
+          </Link>
+          <Link to="/missoes" className={getNavItemClass("/missoes")}>
+            <Target className="w-5 h-5" />
+            <span>Missões</span>
           </Link>
           <Link to="/mensagens" className={cn(getNavItemClass("/mensagens"), "justify-between")}>
             <span className="flex items-center gap-3">

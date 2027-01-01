@@ -23,6 +23,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
+import { Link, useNavigate } from "react-router-dom";
+import { PollCard } from "@/components/engagement/PollCard";
+import { LevelBadge } from "@/components/engagement/LevelBadge";
+import { useAuthorLevel } from "@/hooks/useEngagement";
+import { rankFromLevel } from "@/lib/engagement";
 
 interface PostCardProps {
   postId: string;
@@ -39,6 +44,7 @@ interface PostCardProps {
   mediaUrl?: string;
   mediaType?: string;
   userVote?: "upvote" | "downvote" | null;
+  expanded?: boolean;
 }
 
 const PostCard = ({
@@ -56,10 +62,14 @@ const PostCard = ({
   mediaUrl,
   mediaType,
   userVote,
+  expanded = false,
 }: PostCardProps) => {
   const { vote, deletePost } = useFeedActions();
   const { user } = useAuth();
-  const [showComments, setShowComments] = useState(false);
+  const navigate = useNavigate();
+  const { data: authorStats } = useAuthorLevel(authorId);
+  const rank = rankFromLevel(authorStats?.level ?? 1);
+  const [showComments, setShowComments] = useState(expanded);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const safeAuthor = typeof author === "string" && author.trim() ? author : "Usuário";
   const safeTitle = typeof title === "string" ? title : "";
@@ -129,8 +139,9 @@ const PostCard = ({
                     userId={authorId}
                     name={safeAuthor}
                     isVerified={authorVerified}
-                    className="font-bold text-gray-900 dark:text-gray-100"
+                    className={`font-bold ${rank.nameClass}`}
                   />
+                  <LevelBadge level={authorStats?.level} />
                   {nucleus && nucleus !== "geral" && (
                     <>
                       <span className="hidden md:inline text-gray-400">•</span>
@@ -179,12 +190,19 @@ const PostCard = ({
 
           {/* Título e Texto */}
           <div className="mb-2 md:mb-3">
-            <h2 className="text-base md:text-lg font-bold text-gray-900 dark:text-gray-100 mb-1 leading-tight break-words">
-              {safeTitle}
-            </h2>
-            <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-line line-clamp-4">
+            <Link to={safePostId ? `/post/${safePostId}` : "/comunidade"}>
+              <h2 className="text-base md:text-lg font-bold text-gray-900 dark:text-gray-100 mb-1 leading-tight break-words hover:underline">
+                {safeTitle}
+              </h2>
+            </Link>
+            <p
+              className={`text-sm text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-line ${
+                expanded ? "" : "line-clamp-4"
+              }`}
+            >
               {safeContent}
             </p>
+            {safePostId ? <PollCard postId={safePostId} /> : null}
           </div>
 
           {/* Mídia (Se houver) */}
@@ -229,7 +247,13 @@ const PostCard = ({
               </button>
 
               <button
-                onClick={() => setShowComments(!showComments)}
+                onClick={() => {
+                  if (!expanded && safePostId) {
+                    navigate(`/post/${safePostId}`);
+                    return;
+                  }
+                  setShowComments(!showComments);
+                }}
                 className={cn(actionPillClass, "hover:bg-gray-100 dark:hover:bg-[#2A3B42]")}
               >
                 <MessageSquare className="w-5 h-5 md:w-6 md:h-6" />
@@ -261,7 +285,7 @@ const PostCard = ({
       </div>
 
       {/* Seção de Comentários */}
-      {showComments && safePostId && <CommentSection postId={safePostId} />}
+      {showComments && safePostId && !expanded && <CommentSection postId={safePostId} />}
 
       {/* Modal de Compartilhamento */}
       <SharePostModal

@@ -44,6 +44,7 @@ const navItems = [
   { path: "/admin/marketplace", label: "Marketplace", icon: ShoppingBag },
   { path: "/admin/denuncias", label: "Denúncias", icon: ShieldAlert },
   { path: "/admin/gamificacao", label: "Gamificação", icon: Trophy },
+  { path: "/admin/missoes", label: "Missões", icon: Trophy },
   { path: "/admin/jogos", label: "Jogos & Downloads", icon: Gamepad2 },
   { path: "/admin/coins", label: "Nexus Coins", icon: Coins },
   { path: "/admin/notificacoes", label: "Notificações", icon: Bell },

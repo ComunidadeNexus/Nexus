@@ -5,6 +5,10 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { ProfileName } from "@/components/profile/ProfileLink";
 import SocialLinksRow from "@/components/profile/SocialLinksRow";
+import { StreakBadge } from "@/components/engagement/StreakBadge";
+import { LevelBadge } from "@/components/engagement/LevelBadge";
+import { useStreak } from "@/hooks/useEngagement";
+import { rankFromLevel } from "@/lib/engagement";
 import {
   chosenCategoryLabels,
   formatFollowersLabel,
@@ -62,6 +66,8 @@ const ProfileSidebarWidget = ({
   onOpenFollowList,
 }: ProfileSidebarWidgetProps) => {
   const displayName = profile.name || profile.username || "Usuário";
+  const { data: streak } = useStreak(profile.user_id);
+  const rank = rankFromLevel(profile.level);
   const joinYear = new Date(profile.created_at).getFullYear();
   const categories = chosenCategoryLabels(profile.profile_categories);
 
@@ -243,8 +249,15 @@ const ProfileSidebarWidget = ({
               <div className="text-gray-600 dark:text-gray-300 font-medium">Karma</div>
             </div>
             <div>
-              <div className="font-bold text-sm text-primary">{profile.level}</div>
-              <div className="text-gray-600 dark:text-gray-300 font-medium">Nível</div>
+              <div className="font-bold text-sm text-primary flex items-center gap-1">
+                {profile.level}
+                <LevelBadge level={profile.level} />
+              </div>
+              <div className="text-gray-600 dark:text-gray-300 font-medium">{rank.label}</div>
+            </div>
+            <div>
+              <StreakBadge streak={streak?.current_streak ?? 0} />
+              <div className="text-gray-600 dark:text-gray-300 font-medium mt-1">Sequência</div>
             </div>
             <div>
               <div className="font-bold text-sm text-gray-900 dark:text-white">{joinYear}</div>

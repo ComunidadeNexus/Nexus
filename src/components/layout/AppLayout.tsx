@@ -3,6 +3,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import FeedLayout from "@/components/feed/FeedLayout";
 import { FloatingHelpButtons } from "./FloatingHelpButtons";
 import { PwaInstallBanner } from "@/components/PwaInstallBanner";
+import { OnboardingModal } from "@/components/engagement/OnboardingModal";
 
 const HIDE_FAB_PREFIXES = ["/chat", "/mensagens", "/ao-vivo", "/marketplace"];
 
@@ -19,7 +20,8 @@ const AppLayout = () => {
     location.pathname === "/feed" ||
     location.pathname === "/comunidade" ||
     location.pathname === "/popular" ||
-    location.pathname.startsWith("/nucleo/");
+    location.pathname.startsWith("/nucleo/") ||
+    location.pathname.startsWith("/post/");
 
   const hideFabs = HIDE_FAB_PREFIXES.some(
     (prefix) => location.pathname === prefix || location.pathname.startsWith(`${prefix}/`),
@@ -32,6 +34,7 @@ const AppLayout = () => {
       </FeedLayout>
       {!hideFabs && <FloatingHelpButtons />}
       <PwaInstallBanner />
+      <OnboardingModal />
     </>
   );
 };

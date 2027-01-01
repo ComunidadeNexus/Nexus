@@ -22,7 +22,7 @@ const SharePostModal = ({ isOpen, onClose, postId, title }: SharePostModalProps)
   const { user } = useAuth();
   const [sendingTo, setSendingTo] = useState<string | null>(null);
 
-  const postUrl = `${window.location.origin}`; // No futuro, url especifica do post
+  const postUrl = `${window.location.origin}/post/${postId}`;
 
   const handleSendToChat = async (conversationId: string) => {
     if (!user) return;

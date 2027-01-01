@@ -1498,11 +1498,221 @@ export type Database = {
         };
         Relationships: [];
       };
+      user_onboarding: {
+        Row: {
+          completed_at: string | null;
+          interests: string[];
+          status: string;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          completed_at?: string | null;
+          interests?: string[];
+          status?: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          completed_at?: string | null;
+          interests?: string[];
+          status?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      post_polls: {
+        Row: {
+          created_at: string;
+          ends_at: string | null;
+          post_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          ends_at?: string | null;
+          post_id: string;
+        };
+        Update: {
+          created_at?: string;
+          ends_at?: string | null;
+          post_id?: string;
+        };
+        Relationships: [];
+      };
+      post_poll_options: {
+        Row: {
+          id: string;
+          label: string;
+          position: number;
+          post_id: string;
+          votes_count: number;
+        };
+        Insert: {
+          id?: string;
+          label: string;
+          position: number;
+          post_id: string;
+          votes_count?: number;
+        };
+        Update: {
+          id?: string;
+          label?: string;
+          position?: number;
+          post_id?: string;
+          votes_count?: number;
+        };
+        Relationships: [];
+      };
+      post_poll_votes: {
+        Row: {
+          created_at: string;
+          option_id: string;
+          post_id: string;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          option_id: string;
+          post_id: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          option_id?: string;
+          post_id?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      user_streaks: {
+        Row: {
+          current_streak: number;
+          last_activity_date: string | null;
+          longest_streak: number;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          current_streak?: number;
+          last_activity_date?: string | null;
+          longest_streak?: number;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          current_streak?: number;
+          last_activity_date?: string | null;
+          longest_streak?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      weekly_missions: {
+        Row: {
+          coin_reward: number;
+          created_at: string;
+          description: string | null;
+          id: string;
+          is_active: boolean;
+          metric: string;
+          slug: string;
+          sort_order: number;
+          target: number;
+          title: string;
+          updated_at: string;
+          xp_reward: number;
+        };
+        Insert: {
+          coin_reward?: number;
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          is_active?: boolean;
+          metric: string;
+          slug: string;
+          sort_order?: number;
+          target: number;
+          title: string;
+          updated_at?: string;
+          xp_reward?: number;
+        };
+        Update: {
+          coin_reward?: number;
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          is_active?: boolean;
+          metric?: string;
+          slug?: string;
+          sort_order?: number;
+          target?: number;
+          title?: string;
+          updated_at?: string;
+          xp_reward?: number;
+        };
+        Relationships: [];
+      };
+      user_mission_progress: {
+        Row: {
+          completed_at: string | null;
+          mission_id: string;
+          progress: number;
+          rewarded_at: string | null;
+          user_id: string;
+          week_start: string;
+        };
+        Insert: {
+          completed_at?: string | null;
+          mission_id: string;
+          progress?: number;
+          rewarded_at?: string | null;
+          user_id: string;
+          week_start: string;
+        };
+        Update: {
+          completed_at?: string | null;
+          mission_id?: string;
+          progress?: number;
+          rewarded_at?: string | null;
+          user_id?: string;
+          week_start?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
+      admin_adjust_xp: {
+        Args: { p_reason?: string; p_user_id: string; p_xp: number };
+        Returns: number;
+      };
+      complete_onboarding: {
+        Args: { p_interests?: string[]; p_skipped?: boolean };
+        Returns: Database["public"]["Tables"]["user_onboarding"]["Row"];
+      };
+      create_post_poll: {
+        Args: { p_ends_at?: string | null; p_options: string[]; p_post_id: string };
+        Returns: string;
+      };
+      get_public_post_preview: {
+        Args: { p_post_id: string };
+        Returns: {
+          content: string;
+          id: string;
+          is_private: boolean;
+          media_url: string | null;
+          nucleo_id: string | null;
+          title: string | null;
+        }[];
+      };
+      vote_post_poll: {
+        Args: { p_option_id: string; p_post_id: string };
+        Returns: boolean;
+      };
       admin_credit_coins: {
         Args: { p_amount: number; p_description?: string; p_user_id: string };
         Returns: boolean;
