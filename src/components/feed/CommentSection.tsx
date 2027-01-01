@@ -15,7 +15,7 @@ const CommentSection = ({ postId }: CommentSectionProps) => {
   const [newComment, setNewComment] = useState("");
   const [showGifPicker, setShowGifPicker] = useState(false);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
-  const { comments, isLoading, createComment, isCreating } = useComments(postId);
+  const { comments, isLoading, error, createComment, isCreating } = useComments(postId);
   const { user } = useAuth();
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -62,6 +62,7 @@ const CommentSection = ({ postId }: CommentSectionProps) => {
               value={newComment}
               onChange={(e) => setNewComment(e.target.value)}
               placeholder="Adicione um comentário..."
+              aria-label="Adicione um comentário"
               disabled={isCreating}
               className="w-full bg-white dark:bg-[#1A282D] border border-gray-200 dark:border-gray-700 rounded-full pl-4 pr-10 py-2.5 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary disabled:opacity-50 transition-all"
             />
@@ -74,6 +75,7 @@ const CommentSection = ({ postId }: CommentSectionProps) => {
                 }}
                 className="p-1.5 text-gray-400 hover:text-purple-500 hover:bg-purple-50 dark:hover:bg-purple-500/10 rounded-full transition-colors"
                 title="Adicionar Emoji"
+                aria-label="Adicionar emoji"
               >
                 <Smile className="w-5 h-5" />
               </button>
@@ -85,6 +87,7 @@ const CommentSection = ({ postId }: CommentSectionProps) => {
                 }}
                 className="p-1.5 text-gray-400 hover:text-purple-500 hover:bg-purple-50 dark:hover:bg-purple-500/10 rounded-full transition-colors"
                 title="Adicionar GIF"
+                aria-label="Adicionar GIF"
               >
                 <SmilePlus className="w-5 h-5" />
               </button>
@@ -117,6 +120,10 @@ const CommentSection = ({ postId }: CommentSectionProps) => {
       <div className="flex flex-col gap-3 md:gap-4">
         {isLoading ? (
           <span className="text-xs text-gray-500 text-center block">Carregando comentários...</span>
+        ) : error ? (
+          <span className="text-xs text-red-500 text-center block">
+            Não foi possível carregar os comentários.
+          </span>
         ) : comments && comments.length > 0 ? (
           comments.map((comment) => (
             <div key={comment.id} className="flex gap-2">
