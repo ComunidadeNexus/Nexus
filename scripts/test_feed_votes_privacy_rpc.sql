@@ -1,4 +1,4 @@
--- Local asserts for 20270101010000_feed_votes_privacy_rpc.sql
+-- Local asserts for 20270101020000_feed_votes_privacy_rpc.sql
 -- Does not connect to production.
 
 DO $$

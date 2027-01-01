@@ -29,9 +29,11 @@ import { getMarketplaceCategory, formatListingPrice } from "@/lib/marketplace";
 import { useMarketplaceCatalog } from "@/hooks/useMarketplaceCatalog";
 import {
   LISTING_IMAGE_LIMIT,
-  listingImageObjectPath,
+  listingImagePairPaths,
+  validateCompressedListingImage,
   validateListingImage,
 } from "@/lib/marketplaceListingForm";
+import { compressListingImage } from "@/lib/marketplaceImageCompress";
 
 const listingSchema = z.object({
   title: z.string().min(5, "Título deve ter pelo menos 5 caracteres").max(100),
@@ -113,16 +115,30 @@ const MarketplaceListingForm = ({
           toast.error(invalid);
           continue;
         }
-        const path = listingImageObjectPath(userId, file.name);
+        const compressed = await compressListingImage(file);
+        const tooBig = validateCompressedListingImage(compressed.full);
+        if (tooBig) {
+          toast.error(tooBig);
+          continue;
+        }
+        const paths = listingImagePairPaths(userId, compressed.ext);
         const { error: uploadError } = await supabase.storage
           .from("marketplace")
-          .upload(path, file, {
+          .upload(paths.full, compressed.full, {
             cacheControl: "3600",
             upsert: false,
-            contentType: file.type,
+            contentType: compressed.full.type,
           });
         if (uploadError) throw uploadError;
-        const { data: urlData } = supabase.storage.from("marketplace").getPublicUrl(path);
+        const { error: thumbError } = await supabase.storage
+          .from("marketplace")
+          .upload(paths.thumb, compressed.thumb, {
+            cacheControl: "3600",
+            upsert: false,
+            contentType: compressed.thumb.type,
+          });
+        if (thumbError) throw thumbError;
+        const { data: urlData } = supabase.storage.from("marketplace").getPublicUrl(paths.full);
         setImages((prev) => [...prev, urlData.publicUrl]);
       }
     } catch (error) {
@@ -190,7 +206,10 @@ const MarketplaceListingForm = ({
               </label>
             )}
           </div>
-          <p className="text-xs text-muted-foreground mt-2">JPG, PNG ou WebP, até 5 MB cada.</p>
+          <p className="text-xs text-muted-foreground mt-2">
+            JPG, PNG ou WebP. A foto é reduzida no aparelho (até 1600 px) e o envio continua com
+            limite de 5 MB.
+          </p>
         </div>
 
         <Form {...form}>

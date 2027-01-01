@@ -52,6 +52,14 @@ assert(
 assert(ownerCanSetListingStatus("deleted", "active") === false, "deleted listings stay gone");
 assert(ownerCanSetListingStatus("removed", "active") === false, "moderated listings stay closed");
 assert(
+  ownerCanSetListingStatus("expired", "active") === true,
+  "owner can renew an expired listing",
+);
+assert(
+  ownerCanSetListingStatus("active", "expired") === false,
+  "owner cannot expire a listing by hand",
+);
+assert(
   ownerCanSetListingStatus("removed", "paused") === false,
   "owner cannot touch a moderated listing",
 );

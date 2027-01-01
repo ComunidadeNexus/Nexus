@@ -49,7 +49,9 @@ GRANT EXECUTE ON FUNCTION public.marketplace_messages_before_write() TO anon, au
 SQL
 
 psql_db "$DB" -f "$ROOT/supabase/migrations/20261231233000_marketplace_function_grants.sql"
+psql_db "$DB" -f "$ROOT/supabase/migrations/20270101010000_marketplace_improvements.sql"
 psql_db "$DB" -f "$ROOT/scripts/test_marketplace_function_grants.sql"
+psql_db "$DB" -f "$ROOT/scripts/test_marketplace_improvements.sql"
 psql_db "$DB" -f "$ROOT/scripts/test_drop_producer_commerce.sql"
 
 # Identity rows stay frozen, and the attempt limiter works.

@@ -12,6 +12,10 @@ import FollowListDialog from "@/components/profile/FollowListDialog";
 
 import { ProfileComments } from "@/components/profile/ProfileComments";
 import { ProfileSaved } from "@/components/profile/ProfileSaved";
+import SellerReputationBadge from "@/components/marketplace/SellerReputation";
+import SellerReviewsPanel from "@/components/marketplace/SellerReviewsPanel";
+import { useSellerReputations } from "@/hooks/useSellerReputations";
+import { BadgeCheck } from "lucide-react";
 
 const Profile = () => {
   const { userId } = useParams();
@@ -19,6 +23,7 @@ const Profile = () => {
   const { profile, badges, isLoading, isOwnProfile, levelProgress, updateProfile, refetch } =
     useProfile(userId);
   const { followersCount, followingCount } = useFollowers(profile?.user_id || userId);
+  const { reputationFor } = useSellerReputations(profile?.user_id ? [profile.user_id] : []);
 
   const [activeTab, setActiveTab] = useState("posts");
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -58,6 +63,22 @@ const Profile = () => {
           followingCount={followingCount}
           onOpenFollowList={openFollowList}
         />
+
+        <div className="mb-4 rounded-2xl border border-border bg-card p-4">
+          <div className="flex flex-wrap items-center gap-2">
+            {profile.is_verified ? (
+              <span className="inline-flex items-center gap-1 text-sm font-medium text-sky-500">
+                <BadgeCheck className="h-4 w-4" />
+                Vendedor verificado
+              </span>
+            ) : null}
+            <SellerReputationBadge
+              reputation={reputationFor(profile.user_id)}
+              className="text-sm"
+            />
+          </div>
+          <SellerReviewsPanel sellerId={profile.user_id} />
+        </div>
 
         <div className="mt-4">
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar mb-4 px-1">

@@ -1,4 +1,4 @@
--- Rollback for 20270101010000_feed_votes_privacy_rpc.sql
+-- Rollback for 20270101020000_feed_votes_privacy_rpc.sql
 -- Restores the previous vote trigger, likes counter, RPC probes, and RLS text.
 
 CREATE OR REPLACE FUNCTION public.handle_vote_change()

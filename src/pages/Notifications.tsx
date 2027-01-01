@@ -3,6 +3,7 @@ import NotificationItem from "@/components/notifications/NotificationItem";
 import { Button } from "@/components/ui/button";
 import { Bell, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { listingChatPath } from "@/lib/marketplaceChat";
 
 const Notifications = () => {
   const { notifications, unreadCount, isLoading, error, markAllAsRead, markAsRead, refetch } =
@@ -13,7 +14,11 @@ const Notifications = () => {
     if (!notification.is_read) {
       void markAsRead(notification.id);
     }
-    if (notification.post_id) {
+    if (notification.listing_id && notification.type === "message") {
+      navigate(listingChatPath(notification.listing_id, notification.actor_id || undefined));
+    } else if (notification.listing_id) {
+      navigate("/marketplace/meus");
+    } else if (notification.post_id) {
       navigate(`/comunidade`);
     } else if (notification.type === "message") {
       navigate("/mensagens");
