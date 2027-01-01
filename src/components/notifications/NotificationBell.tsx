@@ -14,10 +14,13 @@ import NotificationItem from "./NotificationItem";
 import { cn } from "@/lib/utils";
 
 const NotificationBell = () => {
-  const { notifications, unreadCount, markAllAsRead } = useNotifications();
+  const { notifications, unreadCount, markAllAsRead, markAsRead } = useNotifications();
   const navigate = useNavigate();
 
   const handleNotificationClick = (notification: Notification) => {
+    if (!notification.is_read) {
+      void markAsRead(notification.id);
+    }
     if (notification.post_id) {
       navigate(`/comunidade`);
     } else if (notification.type === "message") {
