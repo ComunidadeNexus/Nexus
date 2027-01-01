@@ -16,7 +16,7 @@ const Feed = () => {
   const searchParams = new URLSearchParams(location.search);
   const categorySlug = searchParams.get("categoria");
 
-  const { posts, isLoading, error } = useFeed(sortBy, categorySlug);
+  const { posts, isLoading, error, refetch } = useFeed(sortBy, categorySlug);
   const { categories } = useCategories();
   const feedPosts = sanitizeFeedPosts(posts);
   const [loadTimedOut, setLoadTimedOut] = useState(false);
@@ -69,6 +69,25 @@ const Feed = () => {
           <div className="flex justify-center p-8">
             <span className="text-gray-500">Carregando posts...</span>
           </div>
+        ) : error || loadTimedOut ? (
+          <div className="flex flex-col items-center justify-center p-8 sm:p-12 bg-white dark:bg-[#1A282D] rounded-2xl border border-gray-200 dark:border-gray-800 mt-4 max-md:mx-3">
+            <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2 text-center">
+              Não foi possível carregar o feed
+            </h2>
+            <p className="text-sm text-gray-600 dark:text-gray-300 text-center max-w-md mb-6">
+              A conexão falhou ou demorou demais. Tente de novo.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setLoadTimedOut(false);
+                void refetch();
+              }}
+              className="min-h-11 px-6 py-2.5 rounded-full font-medium text-white bg-gradient-to-r from-[#00C6FF] to-[#FF007F]"
+            >
+              Tentar de novo
+            </button>
+          </div>
         ) : feedPosts.length > 0 ? (
           feedPosts.map((post) => (
             <PostCard
@@ -90,11 +109,11 @@ const Feed = () => {
             />
           ))
         ) : (
-          <div className="flex flex-col items-center justify-center p-8 sm:p-12 bg-gradient-to-br from-[#1A1D24] to-[#0f1218] text-white rounded-2xl border border-white/10 shadow-2xl mt-4 max-md:mx-3 relative overflow-hidden group">
+          <div className="flex flex-col items-center justify-center p-8 sm:p-12 bg-white dark:bg-gradient-to-br dark:from-[#1A1D24] dark:to-[#0f1218] text-gray-900 dark:text-white rounded-2xl border border-gray-200 dark:border-white/10 shadow-sm dark:shadow-2xl mt-4 max-md:mx-3 relative overflow-hidden group">
             <div className="pointer-events-none absolute top-0 right-0 w-64 h-64 bg-primary/10 blur-[80px] rounded-full group-hover:bg-primary/20 transition-all duration-700" />
             <div className="pointer-events-none absolute bottom-0 left-0 w-64 h-64 bg-secondary/10 blur-[80px] rounded-full group-hover:bg-secondary/20 transition-all duration-700" />
 
-            <div className="w-20 h-20 bg-white/10 backdrop-blur-xl rounded-full flex items-center justify-center border border-white/15 mb-6 shadow-xl z-10">
+            <div className="w-20 h-20 bg-primary/10 dark:bg-white/10 backdrop-blur-xl rounded-full flex items-center justify-center border border-primary/20 dark:border-white/15 mb-6 shadow-xl z-10">
               <svg
                 className="w-10 h-10 text-primary"
                 fill="none"
@@ -110,10 +129,10 @@ const Feed = () => {
               </svg>
             </div>
 
-            <h2 className="text-2xl font-bold text-white mb-3 text-center z-10">
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-3 text-center z-10">
               {categorySlug ? `Nada em “${categorySlug}” ainda` : "Bem-vindo à Nexus!"}
             </h2>
-            <p className="text-white/75 text-center max-w-md mb-8 z-10">
+            <p className="text-gray-600 dark:text-white/75 text-center max-w-md mb-8 z-10">
               {categorySlug
                 ? "Nenhum post nesta categoria. Seja o primeiro a publicar sobre este assunto."
                 : "A comunidade ainda está silenciosa. Que tal quebrar o gelo? Crie o primeiro post e comece a subir de nível interagindo com a galera!"}

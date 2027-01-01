@@ -92,30 +92,7 @@ export const useComments = (postId: string) => {
 
       if (error) throw error;
 
-      // O banco de dados já possui um trigger que incrementa o comments_count automaticamente.
-      // Vamos apenas buscar o post para notificar o autor.
-      const { data: post } = await supabase
-        .from("posts")
-        .select("comments_count, user_id, content")
-        .eq("id", postId)
-        .single();
-      if (post) {
-        // Notificar o autor do post
-        if (post.user_id !== user.id) {
-          await supabase.from("notifications").insert([
-            {
-              user_id: post.user_id,
-              actor_id: user.id,
-              type: "comment",
-              title: "Novo comentário",
-              message: `comentou no seu post: ${post.content?.substring(0, 30) || "Post sem título"}`,
-              post_id: postId,
-              comment_id: data.id,
-            },
-          ]);
-        }
-      }
-
+      // comments_count e a notificação do autor já saem dos triggers do banco.
       return data;
     },
     onSuccess: () => {

@@ -95,7 +95,14 @@ const NexusAcademy = () => {
             <BookOpen className="w-5 h-5 text-purple-500" />
             Cursos em Destaque
           </h2>
-          <button className="text-purple-500 hover:text-purple-600 text-sm font-semibold flex items-center gap-1 transition-colors">
+          <button
+            type="button"
+            onClick={() => {
+              setActiveCategory("Todos");
+              setSearchQuery("");
+            }}
+            className="text-purple-500 hover:text-purple-600 text-sm font-semibold flex items-center gap-1 transition-colors min-h-11"
+          >
             Ver todos <ChevronRight className="w-4 h-4" />
           </button>
         </div>
@@ -103,9 +110,7 @@ const NexusAcademy = () => {
         {loading ? (
           <div className="flex flex-col items-center justify-center py-20 bg-gray-50 dark:bg-[#1A282D] rounded-2xl border border-gray-200 dark:border-gray-800 border-dashed">
             <Loader2 className="w-12 h-12 text-purple-500 mb-4 animate-spin" />
-            <p className="text-gray-500 dark:text-gray-400 text-lg">
-              Buscando os vídeos mais recentes da internet...
-            </p>
+            <p className="text-gray-500 dark:text-gray-400 text-lg">Carregando cursos...</p>
           </div>
         ) : filteredCourses.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 bg-gray-50 dark:bg-[#1A282D] rounded-2xl border border-gray-200 dark:border-gray-800 border-dashed">
@@ -186,8 +191,10 @@ const NexusAcademy = () => {
           <div className="w-full max-w-5xl px-4 flex flex-col gap-4">
             <div className="flex justify-end">
               <button
+                type="button"
                 onClick={() => setPlayingVideo(null)}
-                className="p-2 bg-white/10 hover:bg-white/20 rounded-full text-white transition-colors"
+                aria-label="Fechar vídeo"
+                className="p-2 min-h-11 min-w-11 bg-white/10 hover:bg-white/20 rounded-full text-white transition-colors"
               >
                 <X className="w-6 h-6" />
               </button>

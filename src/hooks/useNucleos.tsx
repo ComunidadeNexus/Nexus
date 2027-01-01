@@ -108,10 +108,10 @@ export const useNucleos = () => {
 
   const getNucleo = async (slug: string): Promise<Nucleo | null> => {
     try {
-      const { data, error } = await supabase.from("nucleos").select("*").eq("slug", slug).single();
+      const { data, error } = await supabase.from("nucleos").select("*").eq("slug", slug).limit(1);
 
       if (error) throw error;
-      return data;
+      return data?.[0] ?? null;
     } catch (error) {
       console.error("Error fetching nucleo:", error);
       return null;
@@ -407,6 +407,8 @@ export const useNucleos = () => {
     nucleos: nucleosQuery.data || [],
     myNucleos: myNucleosQuery.data || [],
     isLoading: nucleosQuery.isLoading,
+    isError: nucleosQuery.isError,
+    refetch: nucleosQuery.refetch,
     fetchNucleos,
     fetchMyNucleos,
     getNucleo,

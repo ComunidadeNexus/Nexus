@@ -81,10 +81,32 @@ const Profile = () => {
         </div>
 
         <div className="mt-4">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar mb-4 px-1">
+            {(
+              [
+                { id: "posts", label: "Posts" },
+                { id: "comentarios", label: "Comentários" },
+                ...(isOwnProfile ? [{ id: "salvo", label: "Salvos" }] : []),
+                { id: "visao_geral", label: "Sobre" },
+              ] as { id: string; label: string }[]
+            ).map(({ id, label }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setActiveTab(id)}
+                className={`shrink-0 min-h-11 px-3.5 rounded-full text-xs font-semibold border transition-colors ${
+                  activeTab === id
+                    ? "bg-primary/15 text-primary border-primary/30"
+                    : "bg-gray-100 dark:bg-[#2A3B42] text-gray-700 dark:text-gray-300 border-transparent"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
           {activeTab === "posts" && <ProfileActivity userId={profile.user_id} />}
           {activeTab === "comentarios" && <ProfileComments userId={profile.user_id} />}
-          {activeTab === "salvo" && <ProfileSaved userId={profile.user_id} />}
-          {activeTab === "historico" && <ProfileSaved userId={profile.user_id} />}
+          {activeTab === "salvo" && isOwnProfile && <ProfileSaved userId={profile.user_id} />}
           {activeTab === "visao_geral" && (
             <div className="p-8 bg-white dark:bg-[#1A282D] rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm">
               <h2 className="text-lg font-bold mb-4 gradient-text">
