@@ -39,26 +39,26 @@ const Index = () => {
       </div>
 
       {/* Navbar */}
-      <header className="fixed top-6 left-1/2 -translate-x-1/2 w-[90%] max-w-5xl z-50">
-        <div className="flex items-center justify-between px-6 py-3 rounded-[2rem] bg-[#1A1D24]/40 border border-white/5 backdrop-blur-xl shadow-2xl">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center shadow-lg shadow-primary/20">
-              <Zap className="w-6 h-6 text-primary-foreground" />
+      <header className="fixed top-4 sm:top-6 left-1/2 -translate-x-1/2 w-[94%] sm:w-[90%] max-w-5xl z-50">
+        <div className="flex items-center justify-between gap-3 px-3 sm:px-6 py-2.5 sm:py-3 rounded-[2rem] bg-[#1A1D24]/40 border border-white/5 backdrop-blur-xl shadow-2xl">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center shadow-lg shadow-primary/20 shrink-0">
+              <Zap className="w-5 h-5 sm:w-6 sm:h-6 text-primary-foreground" />
             </div>
-            <span className="font-display font-bold text-xl tracking-wide gradient-text">
+            <span className="font-display font-bold text-lg sm:text-xl tracking-wide gradient-text truncate">
               Nexus
             </span>
           </div>
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-2 sm:gap-6 shrink-0">
             <button
               onClick={() => navigate("/auth")}
-              className="text-sm font-medium text-gray-300 hover:text-white transition"
+              className="text-sm font-medium text-gray-300 hover:text-white transition min-h-11 px-2"
             >
               Entrar
             </button>
             <button
               onClick={() => navigate("/auth?mode=signup")}
-              className="text-sm font-bold text-white bg-gradient-to-r from-primary to-secondary hover:opacity-90 px-6 py-2.5 rounded-full shadow-[0_0_20px_rgba(var(--primary),0.3)] transition-all"
+              className="text-sm font-bold text-white bg-gradient-to-r from-primary to-secondary hover:opacity-90 px-3 sm:px-6 py-2.5 rounded-full shadow-[0_0_20px_rgba(var(--primary),0.3)] transition-all min-h-11"
             >
               Criar Conta
             </button>
