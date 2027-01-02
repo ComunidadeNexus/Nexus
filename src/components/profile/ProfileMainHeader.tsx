@@ -8,6 +8,10 @@ import { ProfileName, UserAvatar } from "@/components/profile/ProfileLink";
 import { useDirectMessages } from "@/hooks/useDirectMessages";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { LevelBadge } from "@/components/engagement/LevelBadge";
+import { StreakBadge } from "@/components/engagement/StreakBadge";
+import { useStreak } from "@/hooks/useEngagement";
+import { rankFromLevel } from "@/lib/engagement";
 import {
   chosenCategoryLabels,
   formatFollowersLabel,
@@ -24,6 +28,7 @@ interface ProfileMainHeaderProps {
     avatar_url: string | null;
     bio: string | null;
     is_verified?: boolean;
+    level?: number;
     profile_categories?: ProfileCategoryKey[];
     social_links?: SocialLinks;
   };
@@ -43,6 +48,8 @@ const ProfileMainHeader = ({
   onOpenFollowList,
 }: ProfileMainHeaderProps) => {
   const displayName = profile.name || profile.username || "Usuário";
+  const { data: streak } = useStreak(profile.user_id);
+  const rank = rankFromLevel(profile.level ?? 1);
   const handle = profile.username ? `u/${profile.username}` : "u/usuario";
   const categories = chosenCategoryLabels(profile.profile_categories);
 
@@ -94,11 +101,18 @@ const ProfileMainHeader = ({
                 name={displayName}
                 isVerified={profile.is_verified}
                 link={false}
-                className="font-bold"
+                className={`font-bold ${rank.nameClass}`}
                 badgeClassName="w-5 h-5"
               />
             </h1>
             <p className="text-sm text-gray-500 font-medium">{handle}</p>
+            <div className="flex flex-wrap items-center gap-2 mt-1">
+              <LevelBadge level={profile.level} />
+              <span className="text-xs font-semibold text-gray-600 dark:text-gray-300">
+                {rank.label}
+              </span>
+              <StreakBadge streak={streak?.current_streak ?? 0} />
+            </div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-500 mt-1">
               <button
                 type="button"

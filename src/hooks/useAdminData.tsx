@@ -468,23 +468,14 @@ export const useAdminData = () => {
 
   const grantXP = async (userId: string, amount: number) => {
     try {
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("xp_points, karma")
-        .eq("user_id", userId)
-        .single();
-
-      if (profile) {
-        await supabase
-          .from("profiles")
-          .update({
-            xp_points: (profile.xp_points || 0) + amount,
-            karma: (profile.karma || 0) + Math.floor(amount / 10),
-          })
-          .eq("user_id", userId);
-        toast({ title: `+${amount} XP concedidos!` });
-        fetchUsers();
-      }
+      const { error } = await supabase.rpc("admin_adjust_xp", {
+        p_user_id: userId,
+        p_xp: amount,
+        p_reason: "Ajuste manual pelo admin",
+      });
+      if (error) throw error;
+      toast({ title: `${amount} XP ajustados!` });
+      fetchUsers();
     } catch (err) {
       toast({ title: "Erro ao conceder XP", variant: "destructive" });
     }

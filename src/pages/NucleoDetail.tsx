@@ -11,6 +11,8 @@ import CreatePostModal from "@/components/community/CreatePostModal";
 import { useNucleos, Nucleo, NucleoMember, NucleoRule } from "@/hooks/useNucleos";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
+import { loadPostAuthors, type PostAuthorProfile } from "@/lib/loadPostAuthors";
+import { mapReactionToVote } from "@/lib/feedPosts";
 
 interface Post {
   id: string;
@@ -27,12 +29,7 @@ interface Post {
   upvotes: number;
   downvotes: number;
   nucleo_id?: string;
-  profiles?: {
-    name: string;
-    username?: string;
-    avatar_url?: string;
-    is_verified: boolean;
-  };
+  profiles?: PostAuthorProfile | null;
   categories?: {
     name: string;
     slug: string;
@@ -52,13 +49,60 @@ const NucleoDetail = () => {
   const [members, setMembers] = useState<NucleoMember[]>([]);
   const [rules, setRules] = useState<NucleoRule[]>([]);
   const [posts, setPosts] = useState<Post[]>([]);
+  const [userVotes, setUserVotes] = useState<Record<string, "upvote" | "downvote">>({});
   const [isLoading, setIsLoading] = useState(true);
+  const [postsError, setPostsError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState("posts");
 
   const currentMember = members.find((m) => m.user_id === user?.id);
   const isOwner = Boolean(user && nucleo && user.id === nucleo.owner_id);
   const isMember = !!currentMember || isOwner;
   const isModerator = currentMember?.role === "moderator" || isOwner;
+
+  const loadNucleoPosts = async (nucleoId: string) => {
+    setPostsError(null);
+    const { data: postsData, error } = await supabase
+      .from("posts")
+      .select(
+        "id, title, content, media_url, media_type, user_id, likes_count, comments_count, created_at, category_id, is_pinned, upvotes, downvotes, nucleo_id",
+      )
+      .eq("nucleo_id", nucleoId)
+      .eq("is_hidden", false)
+      .order("is_pinned", { ascending: false })
+      .order("created_at", { ascending: false })
+      .limit(50);
+
+    if (error) {
+      console.error("Error fetching nucleo posts:", error);
+      setPosts([]);
+      setPostsError("Não foi possível carregar os posts deste núcleo.");
+      return;
+    }
+
+    const rows = (postsData || []) as Post[];
+    const authors = await loadPostAuthors(rows.map((post) => post.user_id));
+    setPosts(rows.map((post) => ({ ...post, profiles: authors[post.user_id] ?? null })));
+
+    if (user?.id && rows.length > 0) {
+      const { data: votesData } = await supabase
+        .from("reactions")
+        .select("post_id, reaction_type")
+        .eq("user_id", user.id)
+        .in("reaction_type", ["like", "curious"])
+        .in(
+          "post_id",
+          rows.map((post) => post.id),
+        );
+      const votesMap: Record<string, "upvote" | "downvote"> = {};
+      votesData?.forEach((row) => {
+        const vote = mapReactionToVote(row.reaction_type);
+        if (row.post_id && vote) votesMap[row.post_id] = vote;
+      });
+      setUserVotes(votesMap);
+    } else {
+      setUserVotes({});
+    }
+  };
 
   useEffect(() => {
     const loadNucleoData = async () => {
@@ -82,27 +126,12 @@ const NucleoDetail = () => {
       setMembers(membersData);
       setRules(rulesData);
 
-      // Fetch posts for this nucleo
-      const { data: postsData } = await supabase
-        .from("posts")
-        .select(
-          `
-          *,
-          profiles!posts_user_id_fkey(name, username, avatar_url, is_verified),
-          categories(name, slug, color, icon)
-        `,
-        )
-        .eq("nucleo_id", nucleoData.id)
-        .eq("is_hidden", false)
-        .order("is_pinned", { ascending: false })
-        .order("created_at", { ascending: false });
-
-      setPosts((postsData as unknown as Post[]) || []);
+      await loadNucleoPosts(nucleoData.id);
       setIsLoading(false);
     };
 
     loadNucleoData();
-  }, [slug]);
+  }, [slug, user?.id]);
 
   const handleJoin = async () => {
     if (!nucleo) return;
@@ -131,21 +160,7 @@ const NucleoDetail = () => {
 
   const refreshPosts = async () => {
     if (!nucleo) return;
-    const { data: postsData } = await supabase
-      .from("posts")
-      .select(
-        `
-        *,
-        profiles!posts_user_id_fkey(name, username, avatar_url, is_verified),
-        categories(name, slug, color, icon)
-      `,
-      )
-      .eq("nucleo_id", nucleo.id)
-      .eq("is_hidden", false)
-      .order("is_pinned", { ascending: false })
-      .order("created_at", { ascending: false });
-
-    setPosts((postsData as unknown as Post[]) || []);
+    await loadNucleoPosts(nucleo.id);
   };
 
   if (isLoading) {
@@ -223,6 +238,10 @@ const NucleoDetail = () => {
                         postagens.
                       </p>
                     </div>
+                  ) : postsError ? (
+                    <div className="text-center py-12 bg-muted/30 rounded-lg max-md:mx-3">
+                      <p className="text-muted-foreground">{postsError}</p>
+                    </div>
                   ) : posts.length === 0 ? (
                     <div className="text-center py-12 bg-muted/30 rounded-lg max-md:mx-3">
                       <p className="text-muted-foreground">Nenhum post neste núcleo ainda.</p>
@@ -249,7 +268,7 @@ const NucleoDetail = () => {
                         comments={post.comments_count || 0}
                         mediaUrl={post.media_url || undefined}
                         mediaType={post.media_type || undefined}
-                        userVote={null}
+                        userVote={userVotes[post.id] ?? null}
                       />
                     ))
                   )}

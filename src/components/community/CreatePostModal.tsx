@@ -19,6 +19,7 @@ import { useNucleos } from "@/hooks/useNucleos";
 import FileUpload from "@/components/upload/FileUpload";
 import { useQueryClient } from "@tanstack/react-query";
 import { sanitizeFeedPosts } from "@/lib/feedPosts";
+import { validatePollOptions } from "@/lib/engagement";
 import { useCategories } from "@/hooks/useCategories";
 import { DynamicIcon } from "@/components/ui/DynamicIcon";
 
@@ -66,6 +67,8 @@ const CreatePostModal = ({
   const [selectedNucleo, setSelectedNucleo] = useState<string | null>(nucleoId || null);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [pollOptions, setPollOptions] = useState(["", ""]);
+  const [pollEndsAt, setPollEndsAt] = useState("");
 
   const resetForm = () => {
     setTitle("");
@@ -76,6 +79,8 @@ const CreatePostModal = ({
     setSelectedNucleo(nucleoId || null);
     setSelectedCategory(null);
     setActiveTab("text");
+    setPollOptions(["", ""]);
+    setPollEndsAt("");
   };
 
   const handleClose = () => {
@@ -108,6 +113,14 @@ const CreatePostModal = ({
         variant: "destructive",
       });
       return;
+    }
+
+    if (activeTab === "poll") {
+      const pollError = validatePollOptions(pollOptions);
+      if (pollError) {
+        toast({ title: "Enquete inválida", description: pollError, variant: "destructive" });
+        return;
+      }
     }
 
     setIsSubmitting(true);
@@ -167,14 +180,16 @@ const CreatePostModal = ({
         .from("posts")
         .insert({
           title: title.trim(),
-          content: finalContent,
+          content: finalContent || (activeTab === "poll" ? "Enquete" : finalContent),
           user_id: user.id,
           nucleo_id: selectedNucleo,
           category_id: selectedCategory,
           media_url: finalMediaUrl,
           media_type: finalMediaType,
         })
-        .then(({ error }) => {
+        .select("id")
+        .single()
+        .then(async ({ data, error }) => {
           if (error) {
             console.error("Error creating post:", error);
             toast({
@@ -183,9 +198,26 @@ const CreatePostModal = ({
               variant: "destructive",
             });
             queryClient.invalidateQueries({ queryKey: ["feed-posts"] });
-          } else {
-            queryClient.invalidateQueries({ queryKey: ["feed-posts"] });
+            return;
           }
+          if (activeTab === "poll" && data?.id) {
+            const ends = pollEndsAt ? new Date(pollEndsAt).toISOString() : null;
+            const { error: pollError } = await supabase.rpc("create_post_poll", {
+              p_post_id: data.id,
+              p_options: pollOptions.map((item) => item.trim()).filter(Boolean),
+              p_ends_at: ends,
+            });
+            if (pollError) {
+              toast({
+                title: "Post publicado, mas a enquete falhou",
+                description: pollError.message,
+                variant: "destructive",
+              });
+            }
+          }
+          queryClient.invalidateQueries({ queryKey: ["feed-posts"] });
+          queryClient.invalidateQueries({ queryKey: ["streak"] });
+          queryClient.invalidateQueries({ queryKey: ["weekly-missions"] });
         });
     } catch (error) {
       console.error("Error formatting post:", error);
@@ -330,11 +362,10 @@ const CreatePostModal = ({
               </TabsTrigger>
               <TabsTrigger
                 value="poll"
-                disabled
-                className="hidden sm:flex flex-1 rounded-none border-b-2 border-transparent py-3 font-bold text-gray-600 cursor-not-allowed"
+                className={`flex-1 min-w-0 rounded-none border-b-2 py-3 px-1 sm:px-3 font-bold transition-all ${activeTab === "poll" ? "border-[#00C6FF] text-[#00C6FF]" : "border-transparent text-gray-400 hover:bg-white/5"}`}
               >
-                <BarChart2 className="w-4 h-4 mr-2" />
-                Enquete
+                <BarChart2 className="w-4 h-4 sm:mr-2 shrink-0" />
+                <span className="truncate">Enquete</span>
               </TabsTrigger>
             </TabsList>
 
@@ -402,6 +433,57 @@ const CreatePostModal = ({
                     className="w-full"
                   />
                 </div>
+              </TabsContent>
+
+              <TabsContent value="poll" className="mt-0 space-y-3">
+                {pollOptions.map((option, index) => (
+                  <div key={index} className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      placeholder={`Opção ${index + 1}`}
+                      value={option}
+                      onChange={(e) =>
+                        setPollOptions((current) =>
+                          current.map((item, itemIndex) =>
+                            itemIndex === index ? e.target.value.substring(0, 80) : item,
+                          ),
+                        )
+                      }
+                      className="w-full bg-transparent border border-gray-800 rounded-lg p-3 text-white focus:outline-none focus:border-gray-500"
+                    />
+                    {pollOptions.length > 2 && (
+                      <button
+                        type="button"
+                        className="min-h-11 min-w-11 text-gray-400"
+                        onClick={() =>
+                          setPollOptions((current) =>
+                            current.filter((_, itemIndex) => itemIndex !== index),
+                          )
+                        }
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                ))}
+                {pollOptions.length < 6 && (
+                  <button
+                    type="button"
+                    className="min-h-11 text-sm font-bold text-[#00C6FF]"
+                    onClick={() => setPollOptions((current) => [...current, ""])}
+                  >
+                    Adicionar opção
+                  </button>
+                )}
+                <label className="block text-sm text-gray-400">
+                  Encerrar em (opcional)
+                  <input
+                    type="datetime-local"
+                    value={pollEndsAt}
+                    onChange={(e) => setPollEndsAt(e.target.value)}
+                    className="mt-1 w-full bg-transparent border border-gray-800 rounded-lg p-3 text-white"
+                  />
+                </label>
               </TabsContent>
 
               {/* Conteúdo Aba Link */}

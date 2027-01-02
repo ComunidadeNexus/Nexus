@@ -87,7 +87,7 @@ async function loadFeedPosts({
     if (catError) {
       if (isAbortError(catError)) throw catError;
       console.error("Error fetching category:", catError);
-      return [];
+      throw catError;
     }
 
     const cat = cats?.[0];
@@ -123,7 +123,7 @@ async function loadFeedPosts({
   if (postsError) {
     if (isAbortError(postsError)) throw postsError;
     console.error("Error fetching posts:", postsError);
-    return [];
+    throw postsError;
   }
   const rows = data || [];
 
@@ -252,28 +252,41 @@ export const useFeedActions = () => {
       const dbVoteType =
         voteType === "upvote" ? "like" : voteType === "downvote" ? "curious" : null;
 
-      const { data: existingReactions } = await supabase
+      const { data: existingReactions, error: existingError } = await supabase
         .from("reactions")
         .select("id, reaction_type")
         .eq("user_id", user.id)
         .eq("post_id", postId);
+      if (existingError) throw existingError;
 
       if (dbVoteType === null) {
         if (existingReactions && existingReactions.length > 0) {
-          await supabase.from("reactions").delete().eq("user_id", user.id).eq("post_id", postId);
+          const { error: deleteError } = await supabase
+            .from("reactions")
+            .delete()
+            .eq("user_id", user.id)
+            .eq("post_id", postId);
+          if (deleteError) throw deleteError;
         }
       } else if (existingReactions && existingReactions.length > 0) {
         const firstReaction = existingReactions[0];
         if (firstReaction.reaction_type === dbVoteType && existingReactions.length === 1) return;
 
-        await supabase.from("reactions").delete().eq("user_id", user.id).eq("post_id", postId);
-        await supabase
+        const { error: deleteError } = await supabase
+          .from("reactions")
+          .delete()
+          .eq("user_id", user.id)
+          .eq("post_id", postId);
+        if (deleteError) throw deleteError;
+        const { error: insertError } = await supabase
           .from("reactions")
           .insert([{ user_id: user.id, post_id: postId, reaction_type: dbVoteType as never }]);
+        if (insertError) throw insertError;
       } else {
-        await supabase
+        const { error: insertError } = await supabase
           .from("reactions")
           .insert([{ user_id: user.id, post_id: postId, reaction_type: dbVoteType as never }]);
+        if (insertError) throw insertError;
       }
     },
     onSuccess: () => {
@@ -339,6 +352,7 @@ export const useFeed = (sortBy: "hot" | "new" | "top" = "hot", categorySlug?: st
     isError,
     error,
     fetchStatus,
+    refetch,
   } = useQuery({
     queryKey: ["feed-posts", sortBy, categorySlug ?? null, user?.id ?? null],
     retry: false,
@@ -363,7 +377,7 @@ export const useFeed = (sortBy: "hot" | "new" | "top" = "hot", categorySlug?: st
         if (!isAbortError(err)) {
           console.error("Error fetching posts:", err);
         }
-        return [];
+        throw err;
       } finally {
         clearTimeout(timeoutId);
       }
@@ -439,6 +453,7 @@ export const useFeed = (sortBy: "hot" | "new" | "top" = "hot", categorySlug?: st
     // fetchStatus === "fetching" is the in-flight first load; paused/idle must not spin forever.
     isLoading: !isFetched && !isError && fetchStatus === "fetching",
     error,
+    refetch,
     createPost: createPostMutation.mutate,
     isCreating: createPostMutation.isPending,
     vote: actions.vote,

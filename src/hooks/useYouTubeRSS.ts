@@ -119,24 +119,22 @@ export function useYouTubeRSS() {
     const fetchVideos = () => {
       setLoading(true);
 
-      setTimeout(() => {
-        const today = new Date();
-        const dayOfYear = Math.floor(
-          (today.getTime() - new Date(today.getFullYear(), 0, 0).getTime()) / 1000 / 60 / 60 / 24,
-        );
+      const today = new Date();
+      const dayOfYear = Math.floor(
+        (today.getTime() - new Date(today.getFullYear(), 0, 0).getTime()) / 1000 / 60 / 60 / 24,
+      );
 
-        // Pega nossa lista curada de vídeos top tier em PT-BR
-        const baseVideos = [...CURATED_VIDEOS];
+      // Pega nossa lista curada de vídeos top tier em PT-BR
+      const baseVideos = [...CURATED_VIDEOS];
 
-        // Semeia o embaralhamento usando o dia do ano, assim muda todo dia à meia-noite automaticamente
-        for (let i = baseVideos.length - 1; i > 0; i--) {
-          const j = (i * dayOfYear) % (i + 1);
-          [baseVideos[i], baseVideos[j]] = [baseVideos[j], baseVideos[i]];
-        }
+      // Semeia o embaralhamento usando o dia do ano, assim muda todo dia à meia-noite automaticamente
+      for (let i = baseVideos.length - 1; i > 0; i--) {
+        const j = (i * dayOfYear) % (i + 1);
+        [baseVideos[i], baseVideos[j]] = [baseVideos[j], baseVideos[i]];
+      }
 
-        setVideos(baseVideos);
-        setLoading(false);
-      }, 800); // Simulando o tempo de rede (UI Feedback)
+      setVideos(baseVideos);
+      setLoading(false);
     };
 
     fetchVideos();

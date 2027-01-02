@@ -44,6 +44,8 @@ const AoVivo = lazy(() => import("./pages/AoVivo"));
 const Regras = lazy(() => import("./pages/Regras"));
 const Sobre = lazy(() => import("./pages/Sobre"));
 const VerificarIdentidade = lazy(() => import("./pages/VerificarIdentidade"));
+const PostDetail = lazy(() => import("./pages/PostDetail"));
+const Missoes = lazy(() => import("./pages/Missoes"));
 const AdminDashboard = lazy(() => import("./components/admin/AdminDashboard"));
 const AdminMembros = lazy(() => import("./components/admin/AdminMembros"));
 const AdminConteudo = lazy(() => import("./components/admin/AdminConteudo"));
@@ -51,6 +53,7 @@ const AdminCategorias = lazy(() => import("./components/admin/AdminCategorias"))
 const AdminNucleos = lazy(() => import("./components/admin/AdminNucleos"));
 const AdminMarketplace = lazy(() => import("./components/admin/AdminMarketplace"));
 const AdminGamificacao = lazy(() => import("./components/admin/AdminGamificacao"));
+const AdminMissoes = lazy(() => import("./components/admin/AdminMissoes"));
 const AdminCoins = lazy(() => import("./components/admin/AdminCoins"));
 const AdminJogos = lazy(() => import("./components/admin/AdminJogos"));
 const AdminChat = lazy(() => import("./components/admin/AdminChat"));
@@ -118,6 +121,7 @@ const AppRoutes = () => {
         <Route path="nucleos" element={<AdminNucleos />} />
         <Route path="marketplace" element={<AdminMarketplace />} />
         <Route path="gamificacao" element={<AdminGamificacao />} />
+        <Route path="missoes" element={<AdminMissoes />} />
         <Route path="coins" element={<AdminCoins />} />
         <Route path="jogos" element={<AdminJogos />} />
         <Route path="notificacoes" element={<AdminNotificacoes />} />
@@ -140,6 +144,8 @@ const AppRoutes = () => {
         }
       >
         <Route path="/comunidade" element={<Feed />} />
+        <Route path="/post/:id" element={<PostDetail />} />
+        <Route path="/missoes" element={<Missoes />} />
         <Route path="/popular" element={<Feed />} />
         <Route path="/feed" element={<Feed />} />
         <Route path="/perfil" element={<Profile />} />

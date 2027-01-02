@@ -1,4 +1,4 @@
-import { genericOgHtml, isListingId, listingOgHtml } from "../src/lib/marketplaceOg";
+import { genericOgHtml, isListingId, listingOgHtml } from "../src/lib/marketplaceOg.js";
 
 type ListingRow = {
   title: string;

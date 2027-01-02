@@ -38,7 +38,15 @@ const GlobalChat = () => {
 
     setIsSending(true);
     try {
-      await sendMessage(newMessage.trim(), mediaUrl || undefined, mediaUrl ? "image" : undefined);
+      const result = await sendMessage(
+        newMessage.trim(),
+        mediaUrl || undefined,
+        mediaUrl ? "image" : undefined,
+      );
+      if (result?.error) {
+        toast.error("Erro ao enviar mensagem");
+        return;
+      }
       setNewMessage("");
       setMediaUrl(null);
     } catch (error) {
@@ -55,7 +63,11 @@ const GlobalChat = () => {
   const handleGifSelect = (gifUrl: string) => {
     const messageWithGif = newMessage ? `${newMessage} [GIF:${gifUrl}]` : `[GIF:${gifUrl}]`;
     sendMessage(messageWithGif, mediaUrl || undefined, mediaUrl ? "image" : undefined)
-      .then(() => {
+      .then((result) => {
+        if (result?.error) {
+          toast.error("Erro ao enviar mensagem");
+          return;
+        }
         setNewMessage("");
         setMediaUrl(null);
         setShowGifPicker(false);

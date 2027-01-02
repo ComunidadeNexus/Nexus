@@ -31,6 +31,9 @@ import CreatePostModal from "@/components/community/CreatePostModal";
 import MobileNavDrawer from "@/components/feed/MobileNavDrawer";
 import { usePwaInstall } from "@/hooks/usePwaInstall";
 import { useDmUnreadCount } from "@/hooks/useDirectMessages";
+import { useStreak } from "@/hooks/useEngagement";
+import { StreakBadge } from "@/components/engagement/StreakBadge";
+import { LevelBadge } from "@/components/engagement/LevelBadge";
 
 const FeedHeader = () => {
   const { user, signOut } = useAuth();
@@ -38,6 +41,7 @@ const FeedHeader = () => {
   const { isInstalled } = usePwaInstall();
   const dmUnread = useDmUnreadCount();
   const { profile } = useProfile();
+  const { data: streak } = useStreak();
   const navigate = useNavigate();
   const location = useLocation();
   const { theme, setTheme } = useTheme();
@@ -155,6 +159,16 @@ const FeedHeader = () => {
 
             <button
               type="button"
+              onClick={() => navigate("/missoes")}
+              className="min-h-11 px-1.5 sm:px-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-[#2A3B42] rounded-full transition-colors"
+              title="Sequência e missões"
+              aria-label="Sequência e missões"
+            >
+              <StreakBadge streak={streak?.current_streak ?? 0} compact />
+            </button>
+
+            <button
+              type="button"
               onClick={() => navigate("/notificacoes")}
               className="min-h-11 min-w-11 p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-[#2A3B42] rounded-full transition-colors"
               title="Notificações"
@@ -180,6 +194,7 @@ const FeedHeader = () => {
                     <span className="font-semibold text-gray-700 dark:text-gray-300 truncate w-full">
                       {displayName}
                     </span>
+                    <LevelBadge level={profile?.level} />
                   </span>
                 </button>
               </DropdownMenuTrigger>
