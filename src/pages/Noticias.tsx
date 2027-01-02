@@ -8,6 +8,8 @@ import RightSidebar from "@/components/feed/RightSidebar";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { stripHtml } from "@/lib/sanitizeHtml";
+import { loadPostAuthors } from "@/lib/loadPostAuthors";
+import { displayPostTitle } from "@/lib/feedPosts";
 
 const Noticias = () => {
   const [feedItems, setFeedItems] = useState<any[]>([]);
@@ -21,30 +23,39 @@ const Noticias = () => {
         const newFeed = [];
 
         // 1. Fetch de Posts da Comunidade Oficial 'noticias'
-        const { data: communityPosts, error: supabaseError } = await supabase
-          .from("posts")
-          .select(
-            `
-            *,
-            profiles:user_id (id, name, username, avatar_url, is_verified),
-            nucleos!inner (id, name, slug, avatar_url),
-            reactions (id, user_id, reaction_type),
-            comments (id)
-          `,
-          )
-          .eq("nucleos.slug", "noticias")
-          .eq("is_hidden", false)
-          .order("created_at", { ascending: false })
-          .limit(10);
+        // posts.user_id aponta para auth.users, então o embed de profiles quebra.
+        const { data: noticiasNucleo } = await supabase
+          .from("nucleos")
+          .select("id, name, slug")
+          .eq("slug", "noticias")
+          .limit(1);
 
-        if (!supabaseError && communityPosts) {
-          communityPosts.forEach((post) => {
-            newFeed.push({
-              type: "community",
-              date: new Date(post.created_at).getTime(),
-              data: post,
+        const noticiasId = noticiasNucleo?.[0]?.id;
+        if (noticiasId) {
+          const { data: communityPosts, error: supabaseError } = await supabase
+            .from("posts")
+            .select(
+              "id, user_id, title, content, media_url, media_type, created_at, comments_count, upvotes, downvotes",
+            )
+            .eq("nucleo_id", noticiasId)
+            .eq("is_hidden", false)
+            .order("created_at", { ascending: false })
+            .limit(10);
+
+          if (!supabaseError && communityPosts) {
+            const authors = await loadPostAuthors(communityPosts.map((post) => post.user_id));
+            communityPosts.forEach((post) => {
+              newFeed.push({
+                type: "community",
+                date: new Date(post.created_at).getTime(),
+                data: {
+                  ...post,
+                  profiles: authors[post.user_id] ?? null,
+                  nucleos: noticiasNucleo?.[0] ?? null,
+                },
+              });
             });
-          });
+          }
         }
 
         // 2. Fetch de Notícias Externas (API RSS2JSON - Mock: G1 Tecnologia)
@@ -134,14 +145,8 @@ const Noticias = () => {
                   addSuffix: true,
                   locale: ptBR,
                 });
-                const commentsCount = post.comments?.[0]?.count || 0;
-                const score = (post.reactions || []).reduce((acc: number, cur: any) => {
-                  return cur.reaction_type === "upvote"
-                    ? acc + 1
-                    : cur.reaction_type === "downvote"
-                      ? acc - 1
-                      : acc;
-                }, 0);
+                const commentsCount = post.comments_count || 0;
+                const score = (post.upvotes || 0) - (post.downvotes || 0);
 
                 return (
                   <PostCard
@@ -153,7 +158,7 @@ const Noticias = () => {
                     authorAvatar={post.profiles?.avatar_url}
                     authorVerified={post.profiles?.is_verified}
                     timeAgo={timeAgo}
-                    title={post.title}
+                    title={displayPostTitle(post)}
                     content={post.content}
                     votes={score}
                     comments={commentsCount}

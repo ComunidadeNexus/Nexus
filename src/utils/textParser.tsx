@@ -1,4 +1,5 @@
 import React from "react";
+import { isSafeGifUrl } from "@/lib/gifUrl";
 
 export const renderMessageContent = (content: string | null | undefined) => {
   const text = content ?? "";
@@ -10,7 +11,7 @@ export const renderMessageContent = (content: string | null | undefined) => {
   return (
     <div className="flex flex-col gap-2">
       {parts.map((part, index) => {
-        if (part.startsWith("http")) {
+        if (isSafeGifUrl(part)) {
           return (
             <img
               key={index}
@@ -19,6 +20,13 @@ export const renderMessageContent = (content: string | null | undefined) => {
               className="rounded-lg max-w-[200px] shadow-sm border border-gray-100 dark:border-gray-700"
               loading="lazy"
             />
+          );
+        }
+        if (part.startsWith("http") || part.startsWith("javascript:")) {
+          return (
+            <span key={index} className="whitespace-pre-wrap text-muted-foreground">
+              [GIF indisponível]
+            </span>
           );
         }
         if (part.trim() !== "") {

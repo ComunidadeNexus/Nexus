@@ -25,6 +25,7 @@ export const useNotifications = () => {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const fetchNotifications = useCallback(async () => {
     if (!user?.id) {
@@ -35,6 +36,7 @@ export const useNotifications = () => {
     }
 
     try {
+      setError(null);
       const { data, error } = await supabase
         .from("notifications")
         .select("*")
@@ -68,8 +70,9 @@ export const useNotifications = () => {
 
       setNotifications(notificationsWithActors);
       setUnreadCount(notificationsWithActors.filter((n) => !n.is_read).length);
-    } catch (error) {
-      console.error("Error fetching notifications:", error);
+    } catch (err) {
+      console.error("Error fetching notifications:", err);
+      setError("Não foi possível carregar as notificações.");
     } finally {
       setIsLoading(false);
     }
@@ -179,6 +182,7 @@ export const useNotifications = () => {
     notifications,
     unreadCount,
     isLoading,
+    error,
     markAsRead,
     markAllAsRead,
     refetch: fetchNotifications,

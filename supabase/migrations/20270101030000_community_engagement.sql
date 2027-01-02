@@ -22,6 +22,7 @@ USING (
       WHERE n.id = posts.nucleo_id
         AND (
           n.is_private = false
+          OR n.owner_id = auth.uid()
           OR public.is_nucleo_member(auth.uid(), n.id)
           OR public.has_role(auth.uid(), 'admin'::public.app_role)
         )
@@ -51,6 +52,7 @@ USING (
           WHERE n.id = p.nucleo_id
             AND (
               n.is_private = false
+              OR n.owner_id = auth.uid()
               OR public.is_nucleo_member(auth.uid(), n.id)
               OR public.has_role(auth.uid(), 'admin'::public.app_role)
             )

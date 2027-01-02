@@ -1,18 +1,11 @@
 import React, { useState } from "react";
-import {
-  MessageSquare,
-  Share2,
-  Bookmark,
-  Heart,
-  Eye,
-  MoreHorizontal,
-  Trash2,
-  Flag,
-} from "lucide-react";
+import { MessageSquare, Share2, Bookmark, Heart, MoreHorizontal, Trash2, Flag } from "lucide-react";
 import { UserAvatar, ProfileName } from "@/components/profile/ProfileLink";
 import { useFeedActions } from "@/hooks/useFeed";
 import CommentSection from "./CommentSection";
 import SharePostModal from "./SharePostModal";
+import ReportPostModal from "./ReportPostModal";
+import { Link, useNavigate } from "react-router-dom";
 import { readSavedPostIds, toggleSavedPost } from "@/lib/savedPosts";
 import { toast } from "sonner";
 import {
@@ -23,7 +16,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
-import { Link, useNavigate } from "react-router-dom";
 import { PollCard } from "@/components/engagement/PollCard";
 import { LevelBadge } from "@/components/engagement/LevelBadge";
 import { useAuthorLevel } from "@/hooks/useEngagement";
@@ -71,6 +63,7 @@ const PostCard = ({
   const rank = rankFromLevel(authorStats?.level ?? 1);
   const [showComments, setShowComments] = useState(expanded);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  const [isReportOpen, setIsReportOpen] = useState(false);
   const safeAuthor = typeof author === "string" && author.trim() ? author : "Usuário";
   const safeTitle = typeof title === "string" ? title : "";
   const safeContent = typeof content === "string" ? content : "";
@@ -101,10 +94,12 @@ const PostCard = ({
   };
 
   const handleReport = () => {
-    toast.success("Report enviado ao painel ADM");
+    if (!user) {
+      toast.error("Você precisa estar logado para reportar.");
+      return;
+    }
+    setIsReportOpen(true);
   };
-
-  const videoViews = Math.floor((safePostId.charCodeAt(0) || 1) * 31.4 + 120);
 
   const isOwner = user && authorId && user.id === authorId;
 
@@ -128,9 +123,12 @@ const PostCard = ({
               <div className="flex flex-col min-w-0">
                 <div className="flex items-center gap-1 min-w-0">
                   {nucleus && nucleus !== "geral" && (
-                    <span className="md:hidden font-bold text-gray-900 dark:text-gray-100 truncate">
+                    <Link
+                      to={`/nucleo/${nucleus}`}
+                      className="md:hidden font-bold text-gray-900 dark:text-gray-100 truncate hover:underline"
+                    >
                       n/{nucleus}
-                    </span>
+                    </Link>
                   )}
                   {nucleus && nucleus !== "geral" && (
                     <span className="md:hidden text-gray-400">·</span>
@@ -145,9 +143,12 @@ const PostCard = ({
                   {nucleus && nucleus !== "geral" && (
                     <>
                       <span className="hidden md:inline text-gray-400">•</span>
-                      <span className="hidden md:inline font-bold hover:underline cursor-pointer hover:text-primary transition-colors truncate">
+                      <Link
+                        to={`/nucleo/${nucleus}`}
+                        className="hidden md:inline font-bold hover:underline hover:text-primary transition-colors truncate"
+                      >
                         n/{nucleus}
-                      </span>
+                      </Link>
                     </>
                   )}
                   <span className="md:hidden text-gray-400">·</span>
@@ -159,7 +160,11 @@ const PostCard = ({
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#2A3B42] rounded-md transition-colors">
+                <button
+                  type="button"
+                  aria-label="Mais opções do post"
+                  className="p-1.5 min-h-11 min-w-11 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-[#2A3B42] rounded-md transition-colors"
+                >
                   <MoreHorizontal className="w-5 h-5" />
                 </button>
               </DropdownMenuTrigger>
@@ -209,17 +214,12 @@ const PostCard = ({
           {mediaUrl && (
             <div className="mb-2 md:mb-3 rounded-none md:rounded-lg overflow-hidden max-h-[500px] flex flex-col bg-gray-100 dark:bg-black -mx-3 md:mx-0 relative">
               {mediaType?.includes("video") ? (
-                <>
-                  <video src={mediaUrl} controls className="max-h-[500px] w-full object-contain" />
-                  <div className="absolute top-2 right-2 bg-black/60 text-white text-xs font-bold px-2 py-1 rounded-full flex items-center gap-1 backdrop-blur-sm">
-                    <Eye className="w-3.5 h-3.5" />
-                    {videoViews} visualizações
-                  </div>
-                </>
+                <video src={mediaUrl} controls className="max-h-[500px] w-full object-contain" />
               ) : (
                 <img
                   src={mediaUrl}
                   alt="Conteúdo do post"
+                  loading="lazy"
                   className="max-h-[500px] w-full object-contain"
                 />
               )}
@@ -230,7 +230,9 @@ const PostCard = ({
           <div className="flex items-center justify-between text-gray-500 pt-1">
             <div className="flex items-center gap-1.5 md:gap-2 -ml-0.5 md:-ml-2">
               <button
+                type="button"
                 onClick={handleLike}
+                aria-label={userVote === "upvote" ? "Remover curtida" : "Curtir post"}
                 className={cn(
                   actionPillClass,
                   userVote === "upvote"
@@ -247,6 +249,7 @@ const PostCard = ({
               </button>
 
               <button
+                type="button"
                 onClick={() => {
                   if (!expanded && safePostId) {
                     navigate(`/post/${safePostId}`);
@@ -254,6 +257,7 @@ const PostCard = ({
                   }
                   setShowComments(!showComments);
                 }}
+                aria-label={showComments ? "Ocultar comentários" : "Ver comentários"}
                 className={cn(actionPillClass, "hover:bg-gray-100 dark:hover:bg-[#2A3B42]")}
               >
                 <MessageSquare className="w-5 h-5 md:w-6 md:h-6" />
@@ -261,7 +265,9 @@ const PostCard = ({
               </button>
 
               <button
+                type="button"
                 onClick={() => setIsShareModalOpen(true)}
+                aria-label="Compartilhar post"
                 className={cn(actionPillClass, "hover:bg-gray-100 dark:hover:bg-[#2A3B42]")}
               >
                 <Share2 className="w-5 h-5 md:w-6 md:h-6" />
@@ -269,7 +275,9 @@ const PostCard = ({
             </div>
 
             <button
+              type="button"
               onClick={handleSave}
+              aria-label={isSaved ? "Remover dos salvos" : "Salvar post"}
               className={cn(
                 actionPillClass,
                 "min-w-11 p-1.5 max-md:px-2.5",
@@ -294,6 +302,8 @@ const PostCard = ({
         postId={safePostId}
         title={safeTitle}
       />
+
+      <ReportPostModal postId={safePostId} open={isReportOpen} onOpenChange={setIsReportOpen} />
     </div>
   );
 };

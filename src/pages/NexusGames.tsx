@@ -35,31 +35,31 @@ const NexusGames = () => {
     <div className="w-full max-w-7xl mx-auto flex flex-col min-h-[80vh] animate-fade-in px-4 py-8">
       {/* Tab Navigation Menu */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <div className="flex justify-between items-center mb-8 border-b border-white/10 pb-4">
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-8 border-b border-gray-200 dark:border-white/10 pb-4">
           <div className="flex items-center gap-3">
             <div className="bg-indigo-500/20 p-2 rounded-xl">
-              <Gamepad2 className="w-6 h-6 text-indigo-400" />
+              <Gamepad2 className="w-6 h-6 text-indigo-500 dark:text-indigo-400" />
             </div>
-            <h1 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-cyan-400 hidden sm:block">
+            <h1 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-500 dark:from-indigo-400 dark:via-purple-400 dark:to-cyan-400">
               Nexus Store
             </h1>
           </div>
-          <TabsList className="bg-black/40 border border-white/5 p-1 rounded-xl">
+          <TabsList className="bg-gray-100 dark:bg-black/40 border border-gray-200 dark:border-white/5 p-1 rounded-xl w-full sm:w-auto overflow-x-auto">
             <TabsTrigger
               value="explorar"
-              className="gap-2 px-6 rounded-lg data-[state=active]:bg-indigo-500/20 data-[state=active]:text-indigo-400 transition-all"
+              className="gap-2 px-3 sm:px-6 rounded-lg data-[state=active]:bg-indigo-500/20 data-[state=active]:text-indigo-500 dark:data-[state=active]:text-indigo-400 transition-all"
             >
               <Compass className="w-4 h-4" /> Explorar
             </TabsTrigger>
             <TabsTrigger
               value="atualizacoes"
-              className="gap-2 px-6 rounded-lg data-[state=active]:bg-blue-500/20 data-[state=active]:text-blue-400 transition-all"
+              className="gap-2 px-3 sm:px-6 rounded-lg data-[state=active]:bg-blue-500/20 data-[state=active]:text-blue-500 dark:data-[state=active]:text-blue-400 transition-all"
             >
               <Rss className="w-4 h-4" /> Atualizações
             </TabsTrigger>
             <TabsTrigger
               value="downloads"
-              className="gap-2 px-6 rounded-lg data-[state=active]:bg-emerald-500/20 data-[state=active]:text-emerald-400 transition-all"
+              className="gap-2 px-3 sm:px-6 rounded-lg data-[state=active]:bg-emerald-500/20 data-[state=active]:text-emerald-600 dark:data-[state=active]:text-emerald-400 transition-all"
             >
               <Download className="w-4 h-4" /> VIP
             </TabsTrigger>
@@ -134,7 +134,7 @@ const NexusGames = () => {
 
               {/* Grid Em Alta */}
               <div>
-                <h3 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
+                <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-2">
                   <Star className="w-5 h-5 text-indigo-400" /> Em Alta
                 </h3>
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
@@ -193,7 +193,7 @@ const NexusGames = () => {
               ))}
             </div>
           ) : steamNews.length === 0 ? (
-            <div className="flex flex-col items-center justify-center p-16 bg-white/5 border border-dashed border-white/10 rounded-2xl">
+            <div className="flex flex-col items-center justify-center p-16 bg-gray-50 dark:bg-white/5 border border-dashed border-gray-200 dark:border-white/10 rounded-2xl">
               <Rss className="w-16 h-16 text-muted-foreground mb-4 opacity-50" />
               <h3 className="text-xl font-bold mb-2">Nenhuma atualização no momento</h3>
               <p className="text-muted-foreground text-center max-w-md">
@@ -205,7 +205,7 @@ const NexusGames = () => {
               {steamNews.map((newsItem) => (
                 <Card
                   key={newsItem.gid}
-                  className="overflow-hidden bg-card/40 border-white/5 hover:border-blue-500/30 transition-all duration-300 group flex flex-col h-full rounded-xl"
+                  className="overflow-hidden bg-white dark:bg-card/40 border-gray-200 dark:border-white/5 hover:border-blue-500/30 transition-all duration-300 group flex flex-col h-full rounded-xl"
                 >
                   <CardContent className="p-5 flex flex-col flex-grow">
                     <div className="flex items-center gap-2 mb-3">
@@ -263,7 +263,7 @@ const NexusGames = () => {
               ))}
             </div>
           ) : downloads.length === 0 ? (
-            <div className="flex flex-col items-center justify-center p-16 bg-white/5 border border-dashed border-white/10 rounded-2xl">
+            <div className="flex flex-col items-center justify-center p-16 bg-gray-50 dark:bg-white/5 border border-dashed border-gray-200 dark:border-white/10 rounded-2xl">
               <Gamepad2 className="w-16 h-16 text-muted-foreground mb-4 opacity-50" />
               <h3 className="text-xl font-bold mb-2">Nenhum download disponível</h3>
               <p className="text-muted-foreground text-center max-w-md">
@@ -276,7 +276,7 @@ const NexusGames = () => {
               {downloads.map((game) => (
                 <Card
                   key={game.id}
-                  className="overflow-hidden bg-card/40 border-white/5 hover:border-emerald-500/30 transition-all duration-300 hover:shadow-[0_0_20px_rgba(16,185,129,0.15)] group flex flex-col h-full rounded-xl"
+                  className="overflow-hidden bg-white dark:bg-card/40 border-gray-200 dark:border-white/5 hover:border-emerald-500/30 transition-all duration-300 hover:shadow-[0_0_20px_rgba(16,185,129,0.15)] group flex flex-col h-full rounded-xl"
                 >
                   <div className="relative">
                     <div

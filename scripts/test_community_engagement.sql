@@ -9,6 +9,25 @@ AS $$
   SELECT NULLIF(current_setting('request.jwt.claim.sub', true), '')::uuid;
 $$;
 
+-- Marketplace asserts replace has_role with an invoker function. Restore the
+-- production SECURITY DEFINER shape before checking post RLS.
+CREATE OR REPLACE FUNCTION public.has_role(_user_id uuid, _role public.app_role)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.user_roles
+    WHERE user_id = _user_id AND role = _role
+  );
+$$;
+
+GRANT SELECT ON TABLE public.posts TO authenticated;
+GRANT EXECUTE ON FUNCTION public.has_role(uuid, public.app_role) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.has_premium_access(uuid) TO authenticated;
+
 DO $$
 DECLARE
   author_id uuid := 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1';
@@ -183,11 +202,15 @@ BEGIN
   IF preview_count <> 0 THEN
     RAISE EXCEPTION 'premium-only post leaked through preview';
   END IF;
+  RESET ROLE;
+
+  PERFORM set_config('request.jwt.claim.sub', voter_id::text, true);
+  SET ROLE authenticated;
   SELECT COUNT(*) INTO preview_count
   FROM public.posts
   WHERE id = premium_post;
   IF preview_count <> 0 THEN
-    RAISE EXCEPTION 'premium-only post leaked through anon select';
+    RAISE EXCEPTION 'premium-only post leaked to a member without premium';
   END IF;
   RESET ROLE;
 

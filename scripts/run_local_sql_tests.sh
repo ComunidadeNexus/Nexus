@@ -83,6 +83,7 @@ SQL
 
 # Existing marketplace classifieds asserts, adapted to the migrated schema.
 psql_db "$DB" -f "$ROOT/scripts/test_marketplace_classifieds_security.sql"
+psql_db "$DB" -f "$ROOT/scripts/test_feed_votes_privacy_rpc.sql"
 psql_db "$DB" -f "$ROOT/scripts/test_community_engagement.sql"
 
 # Abort path: a producer row must stop the drop migration.

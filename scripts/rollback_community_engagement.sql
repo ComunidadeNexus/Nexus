@@ -44,18 +44,53 @@ DROP TABLE IF EXISTS public.post_poll_options;
 DROP TABLE IF EXISTS public.post_polls;
 DROP TABLE IF EXISTS public.user_onboarding;
 
--- Restore the previous post/comment visibility used on main before this migration.
+-- Restore the post/comment visibility left by 20270101020000_feed_votes_privacy_rpc.sql.
 DROP POLICY IF EXISTS "Public posts are viewable by everyone" ON public.posts;
 CREATE POLICY "Public posts are viewable by everyone"
-ON public.posts FOR SELECT
+ON public.posts
+FOR SELECT
 USING (
-    is_hidden = false AND (
-        is_premium_only = false OR
-        public.has_premium_access(auth.uid())
+  is_hidden = false
+  AND (is_premium_only = false OR public.has_premium_access(auth.uid()))
+  AND (
+    nucleo_id IS NULL
+    OR EXISTS (
+      SELECT 1
+      FROM public.nucleos n
+      WHERE n.id = posts.nucleo_id
+        AND (
+          n.is_private = false
+          OR n.owner_id = auth.uid()
+          OR public.is_nucleo_member(auth.uid(), n.id)
+        )
     )
+  )
 );
 
 DROP POLICY IF EXISTS "Comments are viewable by everyone" ON public.comments;
 CREATE POLICY "Comments are viewable by everyone"
-ON public.comments FOR SELECT
-USING (is_hidden = false);
+ON public.comments
+FOR SELECT
+USING (
+  is_hidden = false
+  AND EXISTS (
+    SELECT 1
+    FROM public.posts p
+    WHERE p.id = comments.post_id
+      AND p.is_hidden = false
+      AND (p.is_premium_only = false OR public.has_premium_access(auth.uid()))
+      AND (
+        p.nucleo_id IS NULL
+        OR EXISTS (
+          SELECT 1
+          FROM public.nucleos n
+          WHERE n.id = p.nucleo_id
+            AND (
+              n.is_private = false
+              OR n.owner_id = auth.uid()
+              OR public.is_nucleo_member(auth.uid(), n.id)
+            )
+        )
+      )
+  )
+);

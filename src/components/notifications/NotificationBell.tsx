@@ -15,10 +15,13 @@ import { listingChatPath } from "@/lib/marketplaceChat";
 import { cn } from "@/lib/utils";
 
 const NotificationBell = () => {
-  const { notifications, unreadCount, markAllAsRead } = useNotifications();
+  const { notifications, unreadCount, markAllAsRead, markAsRead } = useNotifications();
   const navigate = useNavigate();
 
   const handleNotificationClick = (notification: Notification) => {
+    if (!notification.is_read) {
+      void markAsRead(notification.id);
+    }
     if (notification.listing_id && notification.type === "message") {
       navigate(listingChatPath(notification.listing_id, notification.actor_id || undefined));
     } else if (notification.listing_id) {

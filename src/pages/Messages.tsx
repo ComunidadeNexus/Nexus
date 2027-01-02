@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import EmojiPicker from "emoji-picker-react";
 import GifPicker from "@/components/feed/GifPicker";
 import { renderMessageContent } from "@/utils/textParser";
+import { toast } from "sonner";
 
 const Messages = () => {
   const { conversationId } = useParams();
@@ -42,8 +43,12 @@ const Messages = () => {
   const handleSend = async () => {
     if (!newMessage.trim() || isSending) return;
     setIsSending(true);
-    await sendMessage(newMessage.trim());
-    setNewMessage("");
+    const result = await sendMessage(newMessage.trim());
+    if (result?.error) {
+      toast.error("Erro ao enviar mensagem");
+    } else {
+      setNewMessage("");
+    }
     setIsSending(false);
   };
 
@@ -54,9 +59,13 @@ const Messages = () => {
   const handleGifSelect = async (gifUrl: string) => {
     const messageWithGif = newMessage ? `${newMessage} [GIF:${gifUrl}]` : `[GIF:${gifUrl}]`;
     setIsSending(true);
-    await sendMessage(messageWithGif);
-    setNewMessage("");
-    setShowGifPicker(false);
+    const result = await sendMessage(messageWithGif);
+    if (result?.error) {
+      toast.error("Erro ao enviar mensagem");
+    } else {
+      setNewMessage("");
+      setShowGifPicker(false);
+    }
     setIsSending(false);
   };
 
