@@ -20,6 +20,7 @@ DECLARE
   public_post uuid;
   private_post uuid;
   poll_post uuid;
+  premium_post uuid;
   option_a uuid;
   option_b uuid;
   coin_total integer;
@@ -169,6 +170,24 @@ BEGIN
   SELECT COUNT(*) INTO preview_count FROM public.get_public_post_preview(public_post);
   IF preview_count <> 1 THEN
     RAISE EXCEPTION 'public post preview missing';
+  END IF;
+  RESET ROLE;
+
+  INSERT INTO public.posts (user_id, content, title, is_premium_only)
+  VALUES (author_id, 'Conteudo premium secreto', 'Premium', true)
+  RETURNING id INTO premium_post;
+
+  PERFORM set_config('request.jwt.claim.sub', '', true);
+  SET ROLE anon;
+  SELECT COUNT(*) INTO preview_count FROM public.get_public_post_preview(premium_post);
+  IF preview_count <> 0 THEN
+    RAISE EXCEPTION 'premium-only post leaked through preview';
+  END IF;
+  SELECT COUNT(*) INTO preview_count
+  FROM public.posts
+  WHERE id = premium_post;
+  IF preview_count <> 0 THEN
+    RAISE EXCEPTION 'premium-only post leaked through anon select';
   END IF;
   RESET ROLE;
 

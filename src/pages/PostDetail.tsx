@@ -29,7 +29,7 @@ const PostDetail = () => {
       const { data, error: postError } = await supabase
         .from("posts")
         .select(
-          "id, user_id, nucleo_id, category_id, title, content, media_url, media_type, upvotes, downvotes, comments_count, created_at, is_hidden",
+          "id, user_id, nucleo_id, category_id, title, content, media_url, media_type, upvotes, downvotes, comments_count, created_at, is_hidden, is_premium_only",
         )
         .eq("id", id)
         .maybeSingle();
@@ -40,6 +40,24 @@ const PostDetail = () => {
         setPost(null);
         setLoading(false);
         return;
+      }
+
+      if (data.is_premium_only) {
+        if (!user?.id) {
+          setError("Este post é exclusivo para membros premium.");
+          setPost(null);
+          setLoading(false);
+          return;
+        }
+        const { data: premium } = await supabase.rpc("has_premium_access", {
+          _user_id: user.id,
+        });
+        if (!premium) {
+          setError("Este post é exclusivo para membros premium.");
+          setPost(null);
+          setLoading(false);
+          return;
+        }
       }
 
       if (data.nucleo_id) {

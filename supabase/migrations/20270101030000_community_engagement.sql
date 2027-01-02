@@ -40,6 +40,10 @@ USING (
     WHERE p.id = comments.post_id
       AND p.is_hidden = false
       AND (
+        p.is_premium_only = false
+        OR public.has_premium_access(auth.uid())
+      )
+      AND (
         p.nucleo_id IS NULL
         OR EXISTS (
           SELECT 1
@@ -375,6 +379,10 @@ BEGIN
     SELECT 1 FROM public.posts p
     WHERE p.id = p_post_id
       AND p.is_hidden = false
+      AND (
+        p.is_premium_only = false
+        OR public.has_premium_access(uid)
+      )
       AND (
         p.nucleo_id IS NULL
         OR EXISTS (
@@ -1001,6 +1009,7 @@ AS $$
   LEFT JOIN public.nucleos n ON n.id = p.nucleo_id
   WHERE p.id = p_post_id
     AND p.is_hidden = false
+    AND p.is_premium_only = false
     AND (
       p.nucleo_id IS NULL
       OR (n.id IS NOT NULL AND n.is_private = false)
